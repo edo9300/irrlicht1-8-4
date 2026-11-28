@@ -427,7 +427,7 @@ if host_machine.system() == 'windows'
 endif
 
 irrlicht_lib = library(
-	'Irrlicht',
+	'Irrlicht_edopro',
 	cpp_args: irrlicht_defines,
 	c_args: irrlicht_defines,
 	objcpp_args: irrlicht_defines,

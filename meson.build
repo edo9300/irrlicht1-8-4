@@ -215,14 +215,14 @@ irrlicht_headers = [
 	'include/vector3d.h',
 ]
 
-install_headers(irrlicht_headers, subdir: 'irrlicht')
+install_headers(irrlicht_headers, subdir: 'irrlicht_edopro')
 
 pkgconfig = import('pkgconfig')
 pkgconfig.generate(
   irrlicht_lib,
-  name: 'Irrlicht',
-  description: 'Irrlicht engine',
-  filebase: 'libirrlicht',
-  subdirs: 'irrlicht',
+  name: 'Irrlicht_edopro',
+  description: 'Irrlicht engine with custom patches for use with EDOPro',
+  filebase: 'libirrlicht_edopro',
+  subdirs: 'irrlicht_edopro',
   extra_cflags: irrlicht_defines,
 )
