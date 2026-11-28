@@ -424,6 +424,8 @@ if host_machine.system() == 'windows'
 	irrlicht_deps += cpp.find_library('opengl32')
 	irrlicht_deps += cpp.find_library('imm32')
 	irrlicht_deps += cpp.find_library('wbemuuid')
+	irrlicht_deps += cpp.find_library('ole32')
+	irrlicht_deps += cpp.find_library('oleaut32')
 	if get_option('default_library') == 'static'
 		irrlicht_public_flags = ['-D_IRR_STATIC_LIB_']
 	endif
