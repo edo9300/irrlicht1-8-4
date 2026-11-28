@@ -1,6 +1,6 @@
 project('irrlicht', 'cpp', 'c',
 	license : 'AGPL-3.0-or-later',
-	default_options : ['cpp_std=c++17', 'c_std=c99', 'warning_level=0', 'cpp_rtti=false'],
+	default_options : ['cpp_std=c++17', 'c_std=c99', 'warning_level=0', 'cpp_rtti=false', 'cpp_eh=none'],
 	version : '1.9.0',
 	meson_version : '>= 1.3.0',
 )
