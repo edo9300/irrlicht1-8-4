@@ -421,7 +421,7 @@ if host_machine.system() == 'windows'
 		'-DIRR_COMPILE_WITH_DX9_DEV_PACK',
 	]
 	cpp = meson.get_compiler('cpp')
-	irrlicht_deps += dependency('gl')
+	irrlicht_deps += cpp.find_library('opengl32')
 	irrlicht_deps += cpp.find_library('imm32')
 	irrlicht_deps += cpp.find_library('wbemuuid')
 endif
