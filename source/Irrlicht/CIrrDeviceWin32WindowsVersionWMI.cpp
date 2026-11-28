@@ -137,7 +137,7 @@ void GetWindowsVersion(core::stringc& out, core::stringc& compatModeVersion) {
 			}
 		}
 		auto* GetVersionExWp = function_cast<decltype(&GetVersionExW)>(GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")), "GetVersionExW"));
-		if(GetVersionExWp && GetVersionExWp(lpVersionInfo)) {
+		if(GetVersionExWp && GetVersionExWp(reinterpret_cast<LPOSVERSIONINFOW>(&ret))) {
 			fromWide(&ret);
 			return true;
 		}
