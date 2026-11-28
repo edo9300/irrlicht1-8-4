@@ -436,11 +436,12 @@ irrlicht_lib = library(
 	include_directories: irrlicht_inc + include_directories('./'),
 	sources: irrlicht_sources,
     dependencies: irrlicht_deps,
+    install : true,
 )
 
 irrlicht_dep = declare_dependency(
 	link_with: irrlicht_lib,
 	include_directories: irrlicht_inc,
 	dependencies: irrlicht_deps,
-	compile_args: irrlicht_defines
+	compile_args: irrlicht_defines,
 )
