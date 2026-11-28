@@ -1,0 +1,2 @@
+option('bundled-deps', type : 'boolean', value : false, description : 'Use bundled libpng, libjpeg, zlib and bzip2')
+option('sdl-version', type : 'array', choices : ['sdl', 'sdl2', 'sdl3'], value : [], description : 'Specific SDL version to use if the target requires it')
