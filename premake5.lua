@@ -1,3 +1,8 @@
+newoption {
+	trigger	= "no-irrlicht-vendored-deps",
+	description = "Don't use vendored zlib, bzip2, libpng and libjpeg"
+}
+
 project "Irrlicht"
 	kind "StaticLib"
 	cppdialect "C++17"
@@ -11,6 +16,15 @@ project "Irrlicht"
 	exceptionhandling "Off"
 	rtti "Off"
 	files { "source/Irrlicht/**.cpp", "source/Irrlicht/**.c", "source/Irrlicht/**.cxx", "source/Irrlicht/**.hpp", "source/Irrlicht/**.h" }
+	if _OPTIONS["no-irrlicht-vendored-deps"] then
+		defines {
+			"NO_IRR_USE_NON_SYSTEM_ZLIB_",
+			"NO_IRR_USE_NON_SYSTEM_BZLIB_",
+			"NO_IRR_USE_NON_SYSTEM_LIB_PNG_",
+			"NO_IRR_USE_NON_SYSTEM_JPEG_LIB_"
+		}
+		excludes { "source/Irrlicht/bzip2/**", "source/Irrlicht/jpeglib/**", "source/Irrlicht/libpng/**", "source/Irrlicht/zlib/**"  }
+	end
 	warnings "Default"
 
 	filter "options:no-direct3d"
