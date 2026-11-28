@@ -415,6 +415,7 @@ if host_machine.system() == 'darwin'
 	endif
 endif
 
+irrlicht_public_flags = []
 if host_machine.system() == 'windows'
 	irrlicht_defines += [
 		'-D_IRR_COMPILE_WITH_OGLES1_',
@@ -424,6 +425,9 @@ if host_machine.system() == 'windows'
 	irrlicht_deps += cpp.find_library('opengl32')
 	irrlicht_deps += cpp.find_library('imm32')
 	irrlicht_deps += cpp.find_library('wbemuuid')
+	if get_option('default_library') == 'static'
+		irrlicht_public_flags = ['-D_IRR_STATIC_LIB_']
+	endif
 endif
 
 irrlicht_lib = library(
@@ -438,6 +442,8 @@ irrlicht_lib = library(
     dependencies: irrlicht_deps,
     install : true,
 )
+
+irrlicht_defines += irrlicht_public_flags
 
 irrlicht_dep = declare_dependency(
 	link_with: irrlicht_lib,
