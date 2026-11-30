@@ -389,7 +389,7 @@ if host_machine.system() == 'darwin'
 	irrlicht_deps += dependency('appleframeworks', modules: 'Foundation')
 	add_languages('objcpp', native: false)
 	add_languages('objc', native: false)
-	if host_machine.subsystem() == 'ios'
+	if host_machine.subsystem().startswith('ios')
 		irrlicht_deps += dependency('appleframeworks', modules: 'Security')
 		irrlicht_deps += dependency('appleframeworks', modules: 'UIKit')
 		irrlicht_deps += dependency('appleframeworks', modules: 'CoreMotion')
