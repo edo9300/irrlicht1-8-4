@@ -1356,6 +1356,8 @@ bool CIrrDeviceMacOSX::run()
 				ievent.EventType = irr::EET_MOUSE_INPUT_EVENT;
 				ievent.MouseInput.Event = irr::EMIE_MOUSE_WHEEL;
 				ievent.MouseInput.Wheel = [(NSEvent *)event deltaY];
+				if (ievent.MouseInput.Wheel == 0)
+					break;
 				if (ievent.MouseInput.Wheel < 1.0f)
 					ievent.MouseInput.Wheel *= 10.0f;
 				else

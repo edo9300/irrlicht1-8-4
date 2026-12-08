@@ -788,6 +788,8 @@ LRESULT CALLBACK irr::CIrrDeviceWin32::WndProc(HWND hWnd, UINT message, WPARAM w
 			event.MouseInput.X -= p.x;
 			event.MouseInput.Y -= p.y;
 			event.MouseInput.Wheel = ((irr::f32)((short)HIWORD(wParam))) / (irr::f32)WHEEL_DELTA;
+			if(event.MouseInput.Wheel == 0)
+				return 0;
 		}
 		if (dev)
 		{

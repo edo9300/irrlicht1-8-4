@@ -454,7 +454,8 @@ public:
             irrevent.MouseInput.Event = EMIE_MOUSE_WHEEL;
             irrevent.MouseInput.Wheel = wl_fixed_to_double(value) / -10.0f;
 
-            device->signalEvent(irrevent);
+            if(irrevent.MouseInput.Wheel != 0)
+                device->signalEvent(irrevent);
         }
     }
 
