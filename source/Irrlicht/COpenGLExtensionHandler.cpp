@@ -342,7 +342,22 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 	else
 		os::Printer::log("OpenGL driver version is not 1.2 or better.", ELL_WARNING);
 
-	{
+	if (Version >= 300) {
+		auto* pglGetStringi = (PFNGLGETSTRINGIPROC) ContextManager->loadFunction("glGetStringi");
+		GLint n;
+		pglGetIntegerv(GL_NUM_EXTENSIONS, &n);
+		for (GLint i = 0; i < n; i++) {
+			const char* extension = reinterpret_cast<const char*>(pglGetStringi(GL_EXTENSIONS, i));
+			for (u32 j=0; j<IRR_OpenGL_Feature_Count; ++j)
+			{
+				if (!strcmp(OpenGLFeatureStrings[j], extension))
+				{
+					FeatureAvailable[j] = true;
+					break;
+				}
+			}
+		}
+	} else {
 		const char* t = reinterpret_cast<const char*>(pglGetString(GL_EXTENSIONS));
 		size_t len = 0;
 		c8 *str = 0;
