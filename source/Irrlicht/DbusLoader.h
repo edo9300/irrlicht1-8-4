@@ -87,6 +87,9 @@ namespace irr
 #define DBUS_FUNC(name, ret_type, ...) constexpr static auto name = ::name;
 #include "DbusLoader.inl"
 #undef DBUS_FUNC
+		bool Init() {
+			return true;
+		}
 		DbusLoader()=default;
 		~DbusLoader()=default;
 	};
