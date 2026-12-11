@@ -9,8 +9,14 @@
 
 #ifdef _IRR_COMPILE_WITH_EGL_MANAGER_
 
-#include "EGL/egl.h"
 
+#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#define DYNAMIC_EGL 1
+#include "vendored/EGL/egl.h"
+#else
+#define DYNAMIC_EGL 0
+#include <EGL/egl.h>
+#endif
 #include "SIrrCreationParameters.h"
 #include "SExposedVideoData.h"
 #include "IContextManager.h"
@@ -130,15 +136,20 @@ namespace video
 
 		EGLint MajorVersion;
 		EGLint MinorVersion;
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#if DYNAMIC_EGL
 		void* LibEGL;
 		void* LibGLES;
 #define EGL_FUNC(name, ret_type, ...) ret_type(EGLAPIENTRY * p##name)(__VA_ARGS__);
 #else
 #define EGL_FUNC(name, ret_type, ...) ret_type(EGLAPIENTRY * p##name)(__VA_ARGS__) = &name;
+#if !defined(EGL_VERSION_1_5)
+		void* LibGLES;
+#endif
 #endif
 #include "CEGLFunctions.inl"
 #undef EGL_FUNC
+
+
 #ifdef _IRR_COMPILE_WITH_WAYLAND_DEVICE_
 		CIrrDeviceWayland* WaylandDevice;
 #endif

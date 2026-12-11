@@ -14,3 +14,4 @@ EGL_FUNC(eglMakeCurrent, EGLBoolean, EGLDisplay dpy, EGLSurface draw, EGLSurface
 EGL_FUNC(eglSwapBuffers, EGLBoolean, EGLDisplay dpy, EGLSurface surface)
 EGL_FUNC(eglSwapInterval, EGLBoolean, EGLDisplay dpy, EGLint interval)
 EGL_FUNC(eglTerminate, EGLBoolean, EGLDisplay dpy)
+EGL_FUNC(eglQueryString, const char*, EGLDisplay dpy, EGLint name)

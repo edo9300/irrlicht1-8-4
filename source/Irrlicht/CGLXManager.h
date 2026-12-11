@@ -12,9 +12,23 @@
 #include "SIrrCreationParameters.h"
 #include "SExposedVideoData.h"
 #include "IContextManager.h"
-#include "SColor.h"
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+
+#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
+#define GL_GLEXT_LEGACY 1
+#define GLX_GLXEXT_LEGACY 1
+#else
+#define GL_GLEXT_PROTOTYPES 1
+#define GLX_GLXEXT_PROTOTYPES 1
+#endif
+#include <GL/gl.h>
+#include <GL/glx.h>
+#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
+#include "glext.h"
+#undef GLX_ARB_get_proc_address // avoid problems with local glxext.h
+#include "glxext.h"
+#endif
 
 // we can't include glx.h here, because gl.h has incompatible types with ogl es headers and it
 // cause redefinition errors, thats why we use ugly trick with void* types and casts.
@@ -75,20 +89,53 @@ namespace video
 		XVisualInfo* VisualInfo;
 		void* glxFBConfig; // GLXFBConfig
 		XID GlxWin; // GLXWindow
-	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
-		void* pGlxSwapIntervalSGI;
-		void* pGlxSwapIntervalEXT;
-		void* pGlxSwapIntervalMESA;
-	#endif
-		void* pglXGetProcAddress;
-	#ifdef _IRR_X11_DYNAMIC_LOAD_
+
+		void getGlxExtensions();
+
+		enum EGLXExtensions
+		{
+			IRR_GLX_ARB_get_proc_address,
+
+			IRR_GLX_EXT_swap_control,
+			IRR_GLX_MESA_swap_control,
+			IRR_GLX_SGI_swap_control,
+
+			IRR_GLX_Extensions_Count
+		};
+
+		const char* getExtensionString(size_t index) const
+		{
+			static const char* const GLXExtensionStrings[IRR_GLX_Extensions_Count] =
+				{
+					"GLX_ARB_get_proc_address",
+					"GLX_EXT_swap_control",
+					"GLX_MESA_swap_control",
+					"GLX_SGI_swap_control",
+			};
+
+			return GLXExtensionStrings[index];
+		}
+		bool ExtensionAvailable[IRR_GLX_Extensions_Count];
+
+#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
+		PFNGLXSWAPINTERVALEXTPROC pGlxSwapIntervalEXT;
+		PFNGLXSWAPINTERVALSGIPROC pGlxSwapIntervalSGI;
+		PFNGLXSWAPINTERVALMESAPROC pGlxSwapIntervalMESA;
+#endif
+		typedef void (*__GLXextFuncPtr)(void);
+		using pglXGetProcAddress_t = __GLXextFuncPtr (*)(const char *procName);
+		pglXGetProcAddress_t pglXGetProcAddress;
+#ifdef _IRR_X11_DYNAMIC_LOAD_
 		void* LibGL;
 		void* LibGLX;
-	#define GLX_FUNC(name) void* p##name;
-		#include "CGLXFunctions.inl"
-	#undef GLX_FUNC
-	#endif
+#define GLX_FUNC(name, ret_type, ...) ret_type(* p##name)(__VA_ARGS__);
+#include "CGLXFunctions.inl"
+#else
+#define GLX_FUNC(name, ret_type, ...) ret_type(* p##name)(__VA_ARGS__) = &name;
+#include "CGLXFunctions.inl"
+#endif
 	};
+#undef GLX_FUNC
 }
 }
 

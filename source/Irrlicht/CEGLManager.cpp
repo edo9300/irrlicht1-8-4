@@ -11,7 +11,7 @@
 #include "os.h"
 #include "IrrFunctionCast.h"
 
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#if DYNAMIC_EGL || !defined(EGL_VERSION_1_5)
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -36,10 +36,14 @@ namespace video
 {
 
 CEGLManager::CEGLManager() : IContextManager(), EglWindow(0), EglDisplay(EGL_NO_DISPLAY),
-    EglSurface(EGL_NO_SURFACE), EglContext(EGL_NO_CONTEXT), EglConfig(0), MajorVersion(0), MinorVersion(0)
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+	EglSurface(EGL_NO_SURFACE), EglContext(EGL_NO_CONTEXT), EglConfig(0), MajorVersion(0), MinorVersion(0)
+#if DYNAMIC_EGL
 	, LibEGL(0)
+#endif
+#if DYNAMIC_EGL || !defined(EGL_VERSION_1_5)
 	, LibGLES(0)
+#endif
+#if DYNAMIC_EGL
 #define EGL_FUNC(name, ...) ,p##name(0)
 #include "CEGLFunctions.inl"
 #undef EGL_FUNC
@@ -85,23 +89,26 @@ CEGLManager::CEGLManager(const SIrrlichtCreationParameters& params, const SExpos
 }
 #endif
 
+#ifdef _WIN32
+#define LoadFunction(lib, name) GetProcAddress((HMODULE)lib, name)
+#else
+#define LoadFunction(lib, name) dlsym(lib, name)
+#define LoadLibrary(name) dlopen(name, RTLD_LAZY)
+#define FreeLibrary(lib) dlclose(lib)
+#endif
+
 CEGLManager::~CEGLManager()
 {
-    destroyContext();
-    destroySurface();
-    terminate();
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
-#ifdef _WIN32
+	destroyContext();
+	destroySurface();
+	terminate();
+#if DYNAMIC_EGL
 	if(LibEGL)
-		FreeLibrary((HMODULE)LibEGL);
-	if(LibGLES)
-		FreeLibrary((HMODULE)LibGLES);
-#else
-	if(LibEGL)
-		dlclose(LibEGL);
-	if(LibGLES)
-		dlclose(LibGLES);
+		FreeLibrary(LibEGL);
 #endif
+#if DYNAMIC_EGL || !defined(EGL_VERSION_1_5)
+	if(LibGLES)
+		FreeLibrary(LibGLES);
 #endif
 }
 
@@ -118,7 +125,7 @@ bool CEGLManager::initialize(const SIrrlichtCreationParameters& params, const SE
 	Data=data;
 
 	if (EglWindow != 0 && EglDisplay != EGL_NO_DISPLAY)
-        return true;
+		return true;
 	if(!LoadEGL())
 		return false;
 
@@ -168,21 +175,21 @@ bool CEGLManager::initialize(const SIrrlichtCreationParameters& params, const SE
 
 	// We must check if EGL display is valid.
 	if (EglDisplay == EGL_NO_DISPLAY)
-    {
+	{
 		os::Printer::log("Could not get EGL display.");
 		terminate();
-        return false;
-    }
+		return false;
+	}
 
 	// Initialize EGL here.
 	if (!peglInitialize(EglDisplay, &MajorVersion, &MinorVersion))
-    {
+	{
 		os::Printer::log("Could not initialize EGL display.");
 
-        EglDisplay = EGL_NO_DISPLAY;
+		EglDisplay = EGL_NO_DISPLAY;
 		terminate();
-        return false;
-    }
+		return false;
+	}
 	else
 		os::Printer::log("EGL version", core::stringc(MajorVersion+(MinorVersion*0.1f)).c_str());
 
@@ -192,7 +199,7 @@ bool CEGLManager::initialize(const SIrrlichtCreationParameters& params, const SE
 		return false;
 	}
 
-    return true;
+	return true;
 }
 
 void CEGLManager::terminate()
@@ -211,14 +218,14 @@ void CEGLManager::terminate()
 
 #if defined(_IRR_COMPILE_WITH_WINDOWS_DEVICE_)
 	if (Data.OpenGLWin32.HDc)
-    {
+	{
 		ReleaseDC((HWND)EglWindow, (HDC)Data.OpenGLWin32.HDc);
-        Data.OpenGLWin32.HDc = 0;
-    }
+		Data.OpenGLWin32.HDc = 0;
+	}
 #endif
 
-    MajorVersion = 0;
-    MinorVersion = 0;
+	MajorVersion = 0;
+	MinorVersion = 0;
 }
 
 bool CEGLManager::generateSurface()
@@ -247,10 +254,10 @@ bool CEGLManager::generateSurface()
 
 
 #if defined(_IRR_COMPILE_WITH_ANDROID_DEVICE_)
-    EGLint Format = 0;
-    peglGetConfigAttrib(EglDisplay, EglConfig, EGL_NATIVE_VISUAL_ID, &Format);
+	EGLint Format = 0;
+	peglGetConfigAttrib(EglDisplay, EglConfig, EGL_NATIVE_VISUAL_ID, &Format);
 
-    ANativeWindow_setBuffersGeometry(EglWindow, 0, 0, Format);
+	ANativeWindow_setBuffersGeometry(EglWindow, 0, 0, Format);
 #endif
 
 	// Now we are able to create EGL surface.
@@ -267,7 +274,7 @@ bool CEGLManager::generateSurface()
 		peglBindAPI(Params.DriverType == EDT_OPENGL ? EGL_OPENGL_API : EGL_OPENGL_ES_API);
 #endif
 
-    return true;
+	return true;
 }
 
 EGLConfig CEGLManager::chooseConfig(EConfigStyle confStyle)
@@ -317,12 +324,12 @@ EGLConfig CEGLManager::chooseConfig(EConfigStyle confStyle)
 
 		// Choose the best EGL config.
 			// TODO: We should also have a confStyle ECS_EGL_CHOOSE_CLOSEST
-			//       which doesn't take first result of eglChooseConfigs,
-			//       but the closest to requested parameters. eglChooseConfigs
-			//       can return more than 1 result and first one might have
-			//       "better" values than requested (more bits per pixel etc).
-			//       So this returns the config which can do most, not the
-			//       config which is closest to the requested parameters.
+			//	   which doesn't take first result of eglChooseConfigs,
+			//	   but the closest to requested parameters. eglChooseConfigs
+			//	   can return more than 1 result and first one might have
+			//	   "better" values than requested (more bits per pixel etc).
+			//	   So this returns the config which can do most, not the
+			//	   config which is closest to the requested parameters.
 		//
 		while (!peglChooseConfig(EglDisplay, Attribs, &configResult, 1, &numConfigs) || !numConfigs)
 		{
@@ -617,8 +624,8 @@ void CEGLManager::destroySurface()
 	// We should unbind current EGL context before destroy EGL surface.
 	peglMakeCurrent(EglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
 
-    peglDestroySurface(EglDisplay, EglSurface);
-    EglSurface = EGL_NO_SURFACE;
+	peglDestroySurface(EglDisplay, EglSurface);
+	EglSurface = EGL_NO_SURFACE;
 }
 
 bool CEGLManager::generateContext()
@@ -645,7 +652,7 @@ bool CEGLManager::generateContext()
 		break;
 	}
 
-    EGLint ContextAttrib[] =
+	EGLint ContextAttrib[] =
 	{
 #ifdef EGL_VERSION_1_3
 		EGL_CONTEXT_CLIENT_VERSION, OpenGLESVersion,
@@ -663,7 +670,7 @@ bool CEGLManager::generateContext()
 
 	os::Printer::log("EGL context created with OpenGLESVersion: ", core::stringc((int)OpenGLESVersion), ELL_DEBUG);
 
-    return true;
+	return true;
 }
 
 void CEGLManager::destroyContext()
@@ -675,7 +682,7 @@ void CEGLManager::destroyContext()
 	peglMakeCurrent(EglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
 	peglDestroyContext(EglDisplay, EglContext);
 
-    EglContext = EGL_NO_CONTEXT;
+	EglContext = EGL_NO_CONTEXT;
 }
 
 bool CEGLManager::activateContext(const SExposedVideoData& videoData, bool restorePrimaryOnZero)
@@ -712,57 +719,57 @@ void CEGLManager::swapInterval(int interval)
 
 bool CEGLManager::testEGLError()
 {
-#if defined(EGL_VERSION_1_0) && defined(_DEBUG)
+#if defined(_DEBUG)
 	EGLint status = peglGetError();
 
 	switch (status)
 	{
 		case EGL_SUCCESS:
-            return false;
+			return false;
 		case EGL_NOT_INITIALIZED :
 			os::Printer::log("Not Initialized", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_ACCESS:
 			os::Printer::log("Bad Access", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_ALLOC:
 			os::Printer::log("Bad Alloc", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_ATTRIBUTE:
 			os::Printer::log("Bad Attribute", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_CONTEXT:
 			os::Printer::log("Bad Context", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_CONFIG:
 			os::Printer::log("Bad Config", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_CURRENT_SURFACE:
 			os::Printer::log("Bad Current Surface", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_DISPLAY:
 			os::Printer::log("Bad Display", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_SURFACE:
 			os::Printer::log("Bad Surface", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_MATCH:
 			os::Printer::log("Bad Match", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_PARAMETER:
 			os::Printer::log("Bad Parameter", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_NATIVE_PIXMAP:
 			os::Printer::log("Bad Native Pixmap", ELL_ERROR);
-            break;
+			break;
 		case EGL_BAD_NATIVE_WINDOW:
 			os::Printer::log("Bad Native Window", ELL_ERROR);
-            break;
+			break;
 		case EGL_CONTEXT_LOST:
 			os::Printer::log("Context Lost", ELL_ERROR);
-            break;
-        default:
-            break;
+			break;
+		default:
+			break;
 	};
 
 	return true;
@@ -771,7 +778,7 @@ bool CEGLManager::testEGLError()
 #endif
 }
 
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#if DYNAMIC_EGL || !defined(EGL_VERSION_1_5)
 static const fschar_t* GetGLLibName(E_DRIVER_TYPE driverType) {
 	switch(driverType) {
 	case EDT_OPENGL:
@@ -798,7 +805,7 @@ static const fschar_t* GetGLLibName(E_DRIVER_TYPE driverType) {
 }
 #endif
 
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#if DYNAMIC_EGL
 #ifdef _WIN32
 #define LoadFunction(lib, name) GetProcAddress((HMODULE)lib, name)
 static auto LoadEglLib() {
@@ -810,44 +817,64 @@ static auto LoadEglLib() {
 #else
 #define LoadFunction(lib, name) dlsym(lib, name)
 #define LoadEglLib() dlopen("libEGL.so.1", RTLD_LAZY)
-#define LoadLibrary(name) dlopen(name, RTLD_LAZY)
-#define FreeLibrary(lib) dlclose(lib)
 #endif
 #define EGL_FUNC(name, ret_type, ...) p##name = function_cast<ret_type(EGLAPIENTRY *)(__VA_ARGS__)>(LoadFunction(EGLLib, #name)); if(!p##name) break;
+#endif
 
 bool CEGLManager::LoadEGL() {
+#if DYNAMIC_EGL
 	if(LibEGL)
 		return true;
 	auto EGLLib = LoadEglLib();
 	if(!EGLLib)
 		return false;
+	do {
+#include "CEGLFunctions.inl"
+		LibEGL = EGLLib;
+		EGLLib = nullptr;
+	} while(0);
+
+	if(!LibEGL) {
+		FreeLibrary(EGLLib);
+		os::Printer::log("Failed to load all required egl functions", ELL_ERROR);
+		return false;
+	}
+#endif
+#if !DYNAMIC_EGL && defined(EGL_VERSION_1_5)
+	return true;
+#else
+	auto* egl_version = peglQueryString(EGL_NO_DISPLAY, EGL_VERSION);
+	if (egl_version) {
+		int major = 0, minor = 0;
+		if (sscanf(egl_version, "%d.%d", &major, &minor) == 2) {
+			MajorVersion = major;
+			MinorVersion = minor;
+		} else {
+			os::Printer::log("Failed to parse EGL version", ELL_WARNING);
+		}
+	} else {
+		os::Printer::log("Failed to retrieve EGL version", ELL_WARNING);
+	}
+	if(MajorVersion >= 1 || MinorVersion >= 5)
+		return true;
+
 	const auto* name = GetGLLibName(Params.DriverType);
 	auto GLESLib = LoadLibrary(name);
 	if(!GLESLib)
 		os::Printer::log("Couldn't load", name, ELL_WARNING);
-	do {
-#include "CEGLFunctions.inl"
-		LibEGL = EGLLib;
-		LibGLES = GLESLib;
-		return true;
-	} while(0);
-	FreeLibrary(EGLLib);
-	FreeLibrary(GLESLib);
-	os::Printer::log("Failed to load all required egl functions", ELL_ERROR);
-	return false;
+	LibGLES = GLESLib;
+	return true;
+#endif
 }
 #undef EGL_FUNC
-#else
-bool CEGLManager::LoadEGL() {
-	return true;
-}
-#endif
 
 void* CEGLManager::loadFunction(const char* function_name) {
 	void* ret = (void*)peglGetProcAddress(function_name);
-#if defined(_IRR_DYNAMIC_OPENGL_ES_1_) || defined(_IRR_DYNAMIC_OPENGL_ES_2_) || defined(_IRR_DYNAMIC_OPENGL_)
+#if DYNAMIC_EGL || !defined(EGL_VERSION_1_5)
 	if(!ret && LibGLES)
 		ret = (void*)LoadFunction(LibGLES, function_name);
+#endif
+#if DYNAMIC_EGL
 	if(!ret && LibEGL)
 		ret = (void*)LoadFunction(LibEGL, function_name);
 #endif

@@ -6,6 +6,7 @@
 
 #ifdef _IRR_COMPILE_WITH_GLX_MANAGER_
 
+#include "IrrFunctionCast.h"
 #include "os.h"
 
 #if defined(_IRR_OPENGL_USE_EXTPOINTER_)
@@ -52,13 +53,8 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 	#ifdef _DEBUG
 	setDebugName("CGLXManager");
 	#endif
-	
+
 #ifdef _IRR_X11_DYNAMIC_LOAD_
-	LibGL = dlopen("libGL.so", RTLD_LAZY);
-	if(!LibGL)
-		LibGL = dlopen("libGL.so.1", RTLD_LAZY);
-	if(!LibGL)
-		os::Printer::log("Failed to load LibGL.so", ELL_ERROR);
 	LibGLX = dlopen("libGLX.so", RTLD_LAZY);
 	if(!LibGLX)
 		LibGLX = dlopen("libGLX.so.0", RTLD_LAZY);
@@ -66,19 +62,52 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 		os::Printer::log("Failed to load libGLX.so", ELL_ERROR);
 		return;
 	}
-	#define GLX_FUNC(name) p##name = (void*)dlsym(LibGLX, #name); if(!p##name) { dlclose(LibGLX); LibGLX=0; return; }
-		#include "CGLXFunctions.inl"
-	#undef GLX_FUNC
+#define GLX_FUNC(name, ret_type, ...) p##name = function_cast<ret_type(*)(__VA_ARGS__)>(dlsym(LibGLX, #name)); if(!p##name) { dlclose(LibGLX); LibGLX=0; return; }
+#include "CGLXFunctions.inl"
+#undef GLX_FUNC
 #endif
 
 	CurrentContext.OpenGLLinux.X11Display=PrimaryContext.OpenGLLinux.X11Display;
 
 	int major, minor;
 	Display* display = (Display*)PrimaryContext.OpenGLLinux.X11Display;
-	const bool isAvailableGLX=CALL_GLX_FUNC(glXQueryExtension,display,&major,&minor);
+	const bool isAvailableGLX = pglXQueryExtension(display,&major,&minor);
 
-	if (isAvailableGLX && CALL_GLX_FUNC(glXQueryVersion,display, &major, &minor))
+	if (isAvailableGLX && pglXQueryVersion(display, &major, &minor))
 	{
+		// Accessing the correct function is quite complex
+		// All libraries should support the ARB version, however
+		// since GLX 1.4 the non-ARB version is the official one
+		// So we have to check the runtime environment and
+		// choose the proper symbol
+#ifdef _IRR_X11_DYNAMIC_LOAD_
+#define LOAD(name) loadFunction(#name)
+#else
+#define LOAD(name) name
+#endif
+		getGlxExtensions();
+
+#if defined(GLX_VERSION_1_4)
+		if((major > 1) || (minor > 3))
+			pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddress));
+		else
+#endif // workaround
+		if(ExtensionAvailable[IRR_GLX_ARB_get_proc_address])
+			pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddressARB));
+
+#ifdef _IRR_X11_DYNAMIC_LOAD_
+		if(!pglXGetProcAddress) {
+			LibGL = dlopen("libGL.so", RTLD_LAZY);
+			if(!LibGL)
+				LibGL = dlopen("libGL.so.1", RTLD_LAZY);
+			if(!LibGL) {
+				dlclose(LibGLX);
+				os::Printer::log("Failed to load LibGL.so", ELL_ERROR);
+				return;
+			}
+		}
+#endif
+
 #if defined(GLX_VERSION_1_3)
 		typedef GLXFBConfig * ( * PFNGLXCHOOSEFBCONFIGPROC) (Display *dpy, int screen, const int *attrib_list, int *nelements);
 
@@ -89,7 +118,7 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 #endif
 		if (major==1 && minor>2 && glxChooseFBConfig)
 		{
-os::Printer::log("GLX >= 1.3", ELL_DEBUG);
+			os::Printer::log("GLX >= 1.3", ELL_DEBUG);
 			// attribute array for the draw buffer
 			int visualAttrBuffer[] =
 			{
@@ -269,7 +298,7 @@ os::Printer::log("GLX >= 1.3", ELL_DEBUG);
 				None
 			};
 
-			VisualInfo=CALL_GLX_FUNC(glXChooseVisual,display, screennr, visualAttrBuffer);
+			VisualInfo = pglXChooseVisual(display, screennr, visualAttrBuffer);
 			if (!VisualInfo)
 			{
 				if (Params.Stencilbuffer)
@@ -277,48 +306,24 @@ os::Printer::log("GLX >= 1.3", ELL_DEBUG);
 				Params.Stencilbuffer = !Params.Stencilbuffer;
 				visualAttrBuffer[13]=Params.Stencilbuffer?1:0;
 
-				VisualInfo=CALL_GLX_FUNC(glXChooseVisual,display, screennr, visualAttrBuffer);
+				VisualInfo = pglXChooseVisual(display, screennr, visualAttrBuffer);
 				if (!VisualInfo && Params.Doublebuffer)
 				{
 					os::Printer::log("No doublebuffering available.", ELL_WARNING);
 					Params.Doublebuffer=false;
 					visualAttrBuffer[14] = GLX_USE_GL;
-					VisualInfo=CALL_GLX_FUNC(glXChooseVisual,display, screennr, visualAttrBuffer);
+					VisualInfo = pglXChooseVisual(display, screennr, visualAttrBuffer);
 				}
 			}
 		}
-		// Accessing the correct function is quite complex
-		// All libraries should support the ARB version, however
-		// since GLX 1.4 the non-ARB version is the official one
-		// So we have to check the runtime environment and
-		// choose the proper symbol
-		// In case you still have problems please enable the
-		// next line by uncommenting it
-		// #define _IRR_GETPROCADDRESS_WORKAROUND_
-#ifdef _IRR_X11_DYNAMIC_LOAD_
-#define LOAD(name) dlsym(LibGLX, #name)
-#else
-#define LOAD(name) name
-#endif
-#if !defined(_IRR_GETPROCADDRESS_WORKAROUND_) && defined(GLX_VERSION_1_4)
-		if((major > 1) || (minor > 3))
-			pglXGetProcAddress = (void*)LOAD(glXGetProcAddress);
-		else
-#endif // workaround
-			pglXGetProcAddress = (void*)LOAD(glXGetProcAddressARB);
 
-#ifdef _IRR_OPENGL_USE_EXTPOINTER_
-		#if defined(GLX_SGI_swap_control)
-			pGlxSwapIntervalSGI = loadFunction("glXSwapIntervalSGI");
-		#endif
-		#if defined(GLX_EXT_swap_control)
-			pGlxSwapIntervalEXT = loadFunction("glXSwapIntervalEXT");
-		#endif
-		#if defined(GLX_MESA_swap_control)
-			pGlxSwapIntervalMESA = loadFunction("glXSwapIntervalMESA");
-		#endif
-		#undef IRR_OGL_LOAD_EXTENSION
-#endif
+		if(ExtensionAvailable[IRR_GLX_EXT_swap_control]) {
+			pGlxSwapIntervalEXT = function_cast<PFNGLXSWAPINTERVALEXTPROC>(pglXGetProcAddress("glXSwapIntervalEXT"));
+		} else if(ExtensionAvailable[IRR_GLX_MESA_swap_control]) {
+			pGlxSwapIntervalMESA = function_cast<PFNGLXSWAPINTERVALMESAPROC>(pglXGetProcAddress("glXSwapIntervalMESA"));
+		} else if(ExtensionAvailable[IRR_GLX_SGI_swap_control]) {
+			pGlxSwapIntervalSGI = function_cast<PFNGLXSWAPINTERVALSGIPROC>(pglXGetProcAddress("glXSwapIntervalSGI"));
+		}
 	}
 	else
 		os::Printer::log("No GLX support available. OpenGL driver will not work.", ELL_WARNING);
@@ -329,6 +334,8 @@ CGLXManager::~CGLXManager()
 #ifdef _IRR_X11_DYNAMIC_LOAD_
 	if(LibGLX)
 		dlclose(LibGLX);
+	if(LibGL)
+		dlclose(LibGL);
 #endif
 }
 
@@ -363,7 +370,7 @@ bool CGLXManager::generateSurface()
 {
 	if (glxFBConfig)
 	{
-		GlxWin=CALL_GLX_FUNC(glXCreateWindow,(Display*)CurrentContext.OpenGLLinux.X11Display,(GLXFBConfig)glxFBConfig,CurrentContext.OpenGLLinux.X11Window,NULL);
+		GlxWin = pglXCreateWindow((Display*)CurrentContext.OpenGLLinux.X11Display,(GLXFBConfig)glxFBConfig,CurrentContext.OpenGLLinux.X11Window,NULL);
 		if (!GlxWin)
 		{
 			os::Printer::log("Could not create GLX window.", ELL_WARNING);
@@ -378,7 +385,7 @@ bool CGLXManager::generateSurface()
 void CGLXManager::destroySurface()
 {
 	if (GlxWin)
-		CALL_GLX_FUNC(glXDestroyWindow,(Display*)CurrentContext.OpenGLLinux.X11Display, GlxWin);
+		pglXDestroyWindow((Display*)CurrentContext.OpenGLLinux.X11Display, GlxWin);
 }
 
 bool CGLXManager::generateContext()
@@ -390,7 +397,7 @@ bool CGLXManager::generateContext()
 		if (GlxWin)
 		{
 			// create glx context
-			context = CALL_GLX_FUNC(glXCreateNewContext,(Display*)CurrentContext.OpenGLLinux.X11Display, (GLXFBConfig)glxFBConfig, GLX_RGBA_TYPE, NULL, True);
+			context = pglXCreateNewContext((Display*)CurrentContext.OpenGLLinux.X11Display, (GLXFBConfig)glxFBConfig, GLX_RGBA_TYPE, NULL, True);
 			if (!context)
 			{
 				os::Printer::log("Could not create GLX rendering context.", ELL_WARNING);
@@ -405,7 +412,7 @@ bool CGLXManager::generateContext()
 	}
 	else
 	{
-		context = CALL_GLX_FUNC(glXCreateContext,(Display*)CurrentContext.OpenGLLinux.X11Display, VisualInfo, NULL, True);
+		context = pglXCreateContext((Display*)CurrentContext.OpenGLLinux.X11Display, VisualInfo, NULL, True);
 		if (!context)
 		{
 			os::Printer::log("Could not create GLX rendering context.", ELL_WARNING);
@@ -429,7 +436,7 @@ bool CGLXManager::activateContext(const SExposedVideoData& videoData, bool resto
 	{
 		if (videoData.OpenGLLinux.X11Display && videoData.OpenGLLinux.X11Context)
 		{
-			if (!CALL_GLX_FUNC(glXMakeCurrent,(Display*)videoData.OpenGLLinux.X11Display, videoData.OpenGLLinux.X11Window, (GLXContext)videoData.OpenGLLinux.X11Context))
+			if (!pglXMakeCurrent((Display*)videoData.OpenGLLinux.X11Display, videoData.OpenGLLinux.X11Window, (GLXContext)videoData.OpenGLLinux.X11Context))
 			{
 				os::Printer::log("Context activation failed.");
 				return false;
@@ -443,7 +450,7 @@ bool CGLXManager::activateContext(const SExposedVideoData& videoData, bool resto
 		else
 		{
 			// in case we only got a window ID, try with the existing values for display and context
-			if (!CALL_GLX_FUNC(glXMakeCurrent,(Display*)PrimaryContext.OpenGLLinux.X11Display, videoData.OpenGLLinux.X11Window, (GLXContext)PrimaryContext.OpenGLLinux.X11Context))
+			if (!pglXMakeCurrent((Display*)PrimaryContext.OpenGLLinux.X11Display, videoData.OpenGLLinux.X11Window, (GLXContext)PrimaryContext.OpenGLLinux.X11Context))
 			{
 				os::Printer::log("Context activation failed.");
 				return false;
@@ -457,7 +464,7 @@ bool CGLXManager::activateContext(const SExposedVideoData& videoData, bool resto
 	}
 	else if (!restorePrimaryOnZero && !videoData.OpenGLLinux.X11Window && !videoData.OpenGLLinux.X11Display)
 	{
-		if (!CALL_GLX_FUNC(glXMakeCurrent,(Display*)PrimaryContext.OpenGLLinux.X11Display, None, NULL))
+		if (!pglXMakeCurrent((Display*)PrimaryContext.OpenGLLinux.X11Display, None, NULL))
 		{
 			os::Printer::log("Render Context reset failed.");
 			return false;
@@ -468,7 +475,7 @@ bool CGLXManager::activateContext(const SExposedVideoData& videoData, bool resto
 	// set back to main context
 	else if (CurrentContext.OpenGLLinux.X11Display != PrimaryContext.OpenGLLinux.X11Display)
 	{
-		if (!CALL_GLX_FUNC(glXMakeCurrent,(Display*)PrimaryContext.OpenGLLinux.X11Display, PrimaryContext.OpenGLLinux.X11Window, (GLXContext)PrimaryContext.OpenGLLinux.X11Context))
+		if (!pglXMakeCurrent((Display*)PrimaryContext.OpenGLLinux.X11Display, PrimaryContext.OpenGLLinux.X11Window, (GLXContext)PrimaryContext.OpenGLLinux.X11Context))
 		{
 			os::Printer::log("Context activation failed.");
 			return false;
@@ -487,63 +494,81 @@ void CGLXManager::destroyContext()
 	{
 		if (GlxWin)
 		{
-			if (!CALL_GLX_FUNC(glXMakeContextCurrent,(Display*)CurrentContext.OpenGLLinux.X11Display, None, None, NULL))
+			if (!pglXMakeContextCurrent((Display*)CurrentContext.OpenGLLinux.X11Display, None, None, NULL))
 				os::Printer::log("Could not release glx context.", ELL_WARNING);
 		}
 		else
 		{
-			if (!CALL_GLX_FUNC(glXMakeCurrent,(Display*)CurrentContext.OpenGLLinux.X11Display, None, NULL))
+			if (!pglXMakeCurrent((Display*)CurrentContext.OpenGLLinux.X11Display, None, NULL))
 				os::Printer::log("Could not release glx context.", ELL_WARNING);
 		}
-		CALL_GLX_FUNC(glXDestroyContext,(Display*)CurrentContext.OpenGLLinux.X11Display, (GLXContext)CurrentContext.OpenGLLinux.X11Context);
+		pglXDestroyContext((Display*)CurrentContext.OpenGLLinux.X11Display, (GLXContext)CurrentContext.OpenGLLinux.X11Context);
 	}
 }
 
 bool CGLXManager::swapBuffers()
 {
-	CALL_GLX_FUNC(glXSwapBuffers,(Display*)CurrentContext.OpenGLLinux.X11Display, CurrentContext.OpenGLLinux.X11Window);
+	pglXSwapBuffers((Display*)CurrentContext.OpenGLLinux.X11Display, CurrentContext.OpenGLLinux.X11Window);
 	return true;
 }
 
 void CGLXManager::swapInterval(int interval)
 {
-#ifdef GLX_SGI_swap_control
-#ifdef _IRR_OPENGL_USE_EXTPOINTER_
-	if (pGlxSwapIntervalSGI)
-		((PFNGLXSWAPINTERVALSGIPROC)pGlxSwapIntervalSGI)(interval);
-#else
-	glXSwapIntervalSGI(interval);
-#endif
-#elif defined(GLX_EXT_swap_control)
-	Display *dpy = glXGetCurrentDisplay();
-	GLXDrawable drawable = glXGetCurrentDrawable();
-
-#ifdef _IRR_OPENGL_USE_EXTPOINTER_
-	if (pGlxSwapIntervalEXT)
-		((PFNGLXSWAPINTERVALEXTPROC)pGlxSwapIntervalEXT)(dpy, drawable, interval);
-#else
-	pGlXSwapIntervalEXT(dpy, drawable, interval);
-#endif
-#elif defined(GLX_MESA_swap_control)
-#ifdef _IRR_OPENGL_USE_EXTPOINTER_
-	if (pGlxSwapIntervalMESA)
-		((PFNGLXSWAPINTERVALMESAPROC)pGlxSwapIntervalMESA)(interval);
-#else
-	pGlXSwapIntervalMESA(interval);
-#endif
-#endif
+	if(pGlxSwapIntervalEXT) {
+		Display *dpy = (Display*)CurrentContext.OpenGLLinux.X11Display;
+		GLXDrawable drawable = CurrentContext.OpenGLLinux.X11Window;
+		pGlxSwapIntervalEXT(dpy, drawable, interval);
+	} else if (pGlxSwapIntervalMESA) {
+		pGlxSwapIntervalMESA(interval);
+	} else if (pGlxSwapIntervalSGI) {
+		pGlxSwapIntervalSGI(interval);
+	}
 }
 
 void* CGLXManager::loadFunction(const char* function_name)
 {
 	void* ret = nullptr;
 	if(pglXGetProcAddress)
-		ret = (void*)(reinterpret_cast<__GLXextFuncPtr(*)(const GLubyte*)>(pglXGetProcAddress))((const GLubyte*)function_name);
+		ret = (void*)(function_cast<__GLXextFuncPtr(*)(const GLubyte*)>(pglXGetProcAddress))((const GLubyte*)function_name);
+#ifdef _IRR_X11_DYNAMIC_LOAD_
 	if(!ret && LibGLX)
 		ret = dlsym(LibGLX, function_name);
 	if(!ret && LibGL)
 		ret = dlsym(LibGL, function_name);
+#endif
 	return ret;
+}
+
+void CGLXManager::getGlxExtensions() {
+	auto display = (Display*)PrimaryContext.OpenGLLinux.X11Display;
+	core::stringc extensions = pglXQueryExtensionsString(display, DefaultScreen(display));
+
+	const u32 size = extensions.size() + 1;
+	c8* str = new c8[size];
+	strncpy(str, extensions.c_str(), extensions.size());
+	str[extensions.size()] = ' ';
+	c8* p = str;
+
+	for (u32 i=0; i<size; ++i)
+	{
+		if (str[i] == ' ')
+		{
+			str[i] = 0;
+			if (*p)
+				for (size_t j=0; j<IRR_GLX_Extensions_Count; ++j)
+				{
+					if (!strcmp(getExtensionString(j), p))
+					{
+						ExtensionAvailable[j] = true;
+						break;
+					}
+				}
+
+			p = p + strlen(p) + 1;
+		}
+	}
+
+	delete[] str;
 }
 
 }
