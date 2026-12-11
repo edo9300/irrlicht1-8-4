@@ -88,10 +88,10 @@ COpenGLExtensionHandler::COpenGLExtensionHandler(IContextManager* contextManager
 	pGlBlendFuncIndexedAMD(0), pGlBlendFunciARB(0), pGlBlendFuncSeparateIndexedAMD(0), pGlBlendFuncSeparateiARB(0),
 	pGlBlendEquationIndexedAMD(0), pGlBlendEquationiARB(0), pGlBlendEquationSeparateIndexedAMD(0), pGlBlendEquationSeparateiARB(0),
 	// DSA
-    pGlTextureStorage2D(0), pGlTextureStorage3D(0), pGlTextureSubImage2D(0), pGlGetTextureImage(0), pGlNamedFramebufferTexture(0),
-    pGlTextureParameteri(0), pGlTextureParameterf(0), pGlTextureParameteriv(0), pGlTextureParameterfv(0),
+	pGlTextureStorage2D(0), pGlTextureStorage3D(0), pGlTextureSubImage2D(0), pGlGetTextureImage(0), pGlNamedFramebufferTexture(0),
+	pGlTextureParameteri(0), pGlTextureParameterf(0), pGlTextureParameteriv(0), pGlTextureParameterfv(0),
 	pGlCreateTextures(0), pGlCreateFramebuffers(0), pGlBindTextures(0), pGlGenerateTextureMipmap(0),
-    // DSA with EXT or functions to simulate it
+	// DSA with EXT or functions to simulate it
 	pGlTextureStorage2DEXT(0), pGlTexStorage2D(0), pGlTextureStorage3DEXT(0), pGlTexStorage3D(0), pGlTextureSubImage2DEXT(0), pGlGetTextureImageEXT(0),
 	pGlNamedFramebufferTextureEXT(0), pGlFramebufferTexture(0), pGlGenerateTextureMipmapEXT(0)
 #endif // _IRR_OPENGL_USE_EXTPOINTER_
@@ -543,31 +543,31 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 	pGlBlendEquationSeparateIndexedAMD = (PFNGLBLENDEQUATIONSEPARATEINDEXEDAMDPROC) ContextManager->loadFunction("glBlendEquationSeparateIndexedAMD");
 	pGlBlendEquationSeparateiARB = (PFNGLBLENDEQUATIONSEPARATEIPROC) ContextManager->loadFunction("glBlendEquationSeparateiARB");
 
-    pGlTextureStorage2D = (PFNGLTEXTURESTORAGE2DPROC) ContextManager->loadFunction("glTextureStorage2D");
-    pGlTextureStorage3D = (PFNGLTEXTURESTORAGE3DPROC) ContextManager->loadFunction("glTextureStorage3D");
+	pGlTextureStorage2D = (PFNGLTEXTURESTORAGE2DPROC) ContextManager->loadFunction("glTextureStorage2D");
+	pGlTextureStorage3D = (PFNGLTEXTURESTORAGE3DPROC) ContextManager->loadFunction("glTextureStorage3D");
 	pGlTextureSubImage2D = (PFNGLTEXTURESUBIMAGE2DPROC)ContextManager->loadFunction("glTextureSubImage2D");
 	pGlGetTextureImage = (PFNGLGETTEXTUREIMAGEPROC)ContextManager->loadFunction("glGetTextureImage");
-    pGlNamedFramebufferTexture = (PFNGLNAMEDFRAMEBUFFERTEXTUREPROC) ContextManager->loadFunction("glNamedFramebufferTexture");
-    pGlTextureParameteri = (PFNGLTEXTUREPARAMETERIPROC) ContextManager->loadFunction("glTextureParameteri");
+	pGlNamedFramebufferTexture = (PFNGLNAMEDFRAMEBUFFERTEXTUREPROC) ContextManager->loadFunction("glNamedFramebufferTexture");
+	pGlTextureParameteri = (PFNGLTEXTUREPARAMETERIPROC) ContextManager->loadFunction("glTextureParameteri");
 	pGlTextureParameterf = (PFNGLTEXTUREPARAMETERFPROC)ContextManager->loadFunction("glTextureParameterf");
 	pGlTextureParameteriv = (PFNGLTEXTUREPARAMETERIVPROC)ContextManager->loadFunction("glTextureParameteriv");
 	pGlTextureParameterfv = (PFNGLTEXTUREPARAMETERFVPROC)ContextManager->loadFunction("glTextureParameterfv");
 
-    pGlCreateTextures = (PFNGLCREATETEXTURESPROC) ContextManager->loadFunction("glCreateTextures");
-    pGlCreateFramebuffers = (PFNGLCREATEFRAMEBUFFERSPROC) ContextManager->loadFunction("glCreateFramebuffers");
-    pGlBindTextures = (PFNGLBINDTEXTURESPROC) ContextManager->loadFunction("glBindTextures");
-    pGlGenerateTextureMipmap = (PFNGLGENERATETEXTUREMIPMAPPROC) ContextManager->loadFunction("glGenerateTextureMipmap");
-    //==============================
-    pGlTextureStorage2DEXT = (PFNGLTEXTURESTORAGE2DEXTPROC)ContextManager->loadFunction("glTextureStorage2DEXT");
-    pGlTexStorage2D = (PFNGLTEXSTORAGE2DPROC)ContextManager->loadFunction("glTexStorage2D");
-    pGlTextureStorage3DEXT = (PFNGLTEXTURESTORAGE3DEXTPROC)ContextManager->loadFunction("glTextureStorage3DEXT");
-    pGlTexStorage3D = (PFNGLTEXSTORAGE3DPROC)ContextManager->loadFunction("glTexStorage3D");
+	pGlCreateTextures = (PFNGLCREATETEXTURESPROC) ContextManager->loadFunction("glCreateTextures");
+	pGlCreateFramebuffers = (PFNGLCREATEFRAMEBUFFERSPROC) ContextManager->loadFunction("glCreateFramebuffers");
+	pGlBindTextures = (PFNGLBINDTEXTURESPROC) ContextManager->loadFunction("glBindTextures");
+	pGlGenerateTextureMipmap = (PFNGLGENERATETEXTUREMIPMAPPROC) ContextManager->loadFunction("glGenerateTextureMipmap");
+	//==============================
+	pGlTextureStorage2DEXT = (PFNGLTEXTURESTORAGE2DEXTPROC)ContextManager->loadFunction("glTextureStorage2DEXT");
+	pGlTexStorage2D = (PFNGLTEXSTORAGE2DPROC)ContextManager->loadFunction("glTexStorage2D");
+	pGlTextureStorage3DEXT = (PFNGLTEXTURESTORAGE3DEXTPROC)ContextManager->loadFunction("glTextureStorage3DEXT");
+	pGlTexStorage3D = (PFNGLTEXSTORAGE3DPROC)ContextManager->loadFunction("glTexStorage3D");
 	pGlTextureSubImage2DEXT = (PFNGLTEXTURESUBIMAGE2DEXTPROC)ContextManager->loadFunction("glTextureSubImage2DEXT");
 	pGlGetTextureImageEXT = (PFNGLGETTEXTUREIMAGEEXTPROC)ContextManager->loadFunction("glGetTextureImageEXT");
-    pGlNamedFramebufferTextureEXT = (PFNGLNAMEDFRAMEBUFFERTEXTUREEXTPROC)ContextManager->loadFunction("glNamedFramebufferTextureEXT");
-    pGlFramebufferTexture = (PFNGLFRAMEBUFFERTEXTUREPROC)ContextManager->loadFunction("glFramebufferTexture");
-    pGlActiveTexture = (PFNGLACTIVETEXTUREPROC)ContextManager->loadFunction("glActiveTexture");
-    pGlGenerateTextureMipmapEXT = (PFNGLGENERATETEXTUREMIPMAPEXTPROC) ContextManager->loadFunction("glGenerateTextureMipmapEXT");
+	pGlNamedFramebufferTextureEXT = (PFNGLNAMEDFRAMEBUFFERTEXTUREEXTPROC)ContextManager->loadFunction("glNamedFramebufferTextureEXT");
+	pGlFramebufferTexture = (PFNGLFRAMEBUFFERTEXTUREPROC)ContextManager->loadFunction("glFramebufferTexture");
+	pGlActiveTexture = (PFNGLACTIVETEXTUREPROC)ContextManager->loadFunction("glActiveTexture");
+	pGlGenerateTextureMipmapEXT = (PFNGLGENERATETEXTUREMIPMAPEXTPROC) ContextManager->loadFunction("glGenerateTextureMipmapEXT");
 #endif // use extension pointer
 
 	GLint num=0;
@@ -719,10 +719,10 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 #endif
 		OcclusionQuerySupport=false;
 
-    Feature.BlendOperation = (Version >= 104) ||
-            FeatureAvailable[IRR_EXT_blend_minmax] ||
-            FeatureAvailable[IRR_EXT_blend_subtract] ||
-            FeatureAvailable[IRR_EXT_blend_logic_op];
+	Feature.BlendOperation = (Version >= 104) ||
+			FeatureAvailable[IRR_EXT_blend_minmax] ||
+			FeatureAvailable[IRR_EXT_blend_subtract] ||
+			FeatureAvailable[IRR_EXT_blend_logic_op];
 
 #ifdef _DEBUG
 	if (FeatureAvailable[IRR_NVX_gpu_memory_info])
@@ -750,7 +750,7 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 #endif
 
 #ifndef GL_TEXTURE_CUBE_MAP_SEAMLESS
-#define GL_TEXTURE_CUBE_MAP_SEAMLESS      0x884F
+#define GL_TEXTURE_CUBE_MAP_SEAMLESS	  0x884F
 #endif
 
 	if (queryFeature(EVDF_TEXTURE_CUBEMAP_SEAMLESS))
