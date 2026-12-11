@@ -6,6 +6,7 @@
 
 #ifdef _IRR_COMPILE_WITH_OPENGL_
 
+#include "IrrFunctionCast.h"
 #include "irrString.h"
 #include "SMaterial.h"
 #include "fast_atof.h"
@@ -125,11 +126,11 @@ void COpenGLExtensionHandler::dumpFramebufferFormats() const
 	HDC hdc = pwglGetCurrentDC();
 	core::stringc wglExtensions;
 #ifdef WGL_ARB_extensions_string
-	PFNWGLGETEXTENSIONSSTRINGARBPROC irrGetExtensionsString = (PFNWGLGETEXTENSIONSSTRINGARBPROC)ContextManager->loadFunction("wglGetExtensionsStringARB");
+	PFNWGLGETEXTENSIONSSTRINGARBPROC irrGetExtensionsString = function_cast<PFNWGLGETEXTENSIONSSTRINGARBPROC>(ContextManager->loadFunction("wglGetExtensionsStringARB"));
 	if (irrGetExtensionsString)
 		wglExtensions = irrGetExtensionsString(hdc);
 #elif defined(WGL_EXT_extensions_string)
-	PFNWGLGETEXTENSIONSSTRINGEXTPROC irrGetExtensionsString = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)ContextManager->loadFunction("wglGetExtensionsStringEXT");
+	PFNWGLGETEXTENSIONSSTRINGEXTPROC irrGetExtensionsString = function_cast<PFNWGLGETEXTENSIONSSTRINGEXTPROC>(ContextManager->loadFunction("wglGetExtensionsStringEXT"));
 	if (irrGetExtensionsString)
 		wglExtensions = irrGetExtensionsString(hdc);
 #endif
@@ -141,7 +142,7 @@ void COpenGLExtensionHandler::dumpFramebufferFormats() const
 #endif
 
 #ifdef WGL_ARB_pixel_format
-	PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormat_ARB = (PFNWGLCHOOSEPIXELFORMATARBPROC)ContextManager->loadFunction("wglChoosePixelFormatARB");
+	PFNWGLCHOOSEPIXELFORMATARBPROC wglChoosePixelFormat_ARB = function_cast<PFNWGLCHOOSEPIXELFORMATARBPROC>(ContextManager->loadFunction("wglChoosePixelFormatARB"));
 	if (pixel_format_supported && wglChoosePixelFormat_ARB)
 	{
 		// This value determines the number of samples used for antialiasing
@@ -149,7 +150,7 @@ void COpenGLExtensionHandler::dumpFramebufferFormats() const
 		// improvement over 4, but 4 shows a big improvement
 		// over 2.
 
-		PFNWGLGETPIXELFORMATATTRIBIVARBPROC wglGetPixelFormatAttribiv_ARB = (PFNWGLGETPIXELFORMATATTRIBIVARBPROC)ContextManager->loadFunction("wglGetPixelFormatAttribivARB");
+		PFNWGLGETPIXELFORMATATTRIBIVARBPROC wglGetPixelFormatAttribiv_ARB = function_cast<PFNWGLGETPIXELFORMATATTRIBIVARBPROC>(ContextManager->loadFunction("wglGetPixelFormatAttribivARB"));
 		if (wglGetPixelFormatAttribiv_ARB)
 		{
 			int vals[128];
@@ -343,7 +344,7 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 		os::Printer::log("OpenGL driver version is not 1.2 or better.", ELL_WARNING);
 
 	if (Version >= 300) {
-		auto* pglGetStringi = (PFNGLGETSTRINGIPROC) ContextManager->loadFunction("glGetStringi");
+		auto* pglGetStringi =  function_cast<PFNGLGETSTRINGIPROC>(ContextManager->loadFunction("glGetStringi"));
 		GLint n;
 		pglGetIntegerv(GL_NUM_EXTENSIONS, &n);
 		for (GLint i = 0; i < n; i++) {
@@ -397,192 +398,192 @@ void COpenGLExtensionHandler::initExtensions(bool stencilBuffer)
 #ifdef _IRR_OPENGL_USE_EXTPOINTER_
 
 	// get multitexturing function pointers
-	pGlActiveTextureARB = (PFNGLACTIVETEXTUREARBPROC) ContextManager->loadFunction("glActiveTextureARB");
-	pGlClientActiveTextureARB = (PFNGLCLIENTACTIVETEXTUREARBPROC) ContextManager->loadFunction("glClientActiveTextureARB");
+	pGlActiveTextureARB = function_cast<PFNGLACTIVETEXTUREARBPROC>(ContextManager->loadFunction("glActiveTextureARB"));
+	pGlClientActiveTextureARB = function_cast<PFNGLCLIENTACTIVETEXTUREARBPROC>(ContextManager->loadFunction("glClientActiveTextureARB"));
 
 	// get fragment and vertex program function pointers
-	pGlGenProgramsARB = (PFNGLGENPROGRAMSARBPROC) ContextManager->loadFunction("glGenProgramsARB");
-	pGlGenProgramsNV = (PFNGLGENPROGRAMSNVPROC) ContextManager->loadFunction("glGenProgramsNV");
-	pGlBindProgramARB = (PFNGLBINDPROGRAMARBPROC) ContextManager->loadFunction("glBindProgramARB");
-	pGlBindProgramNV = (PFNGLBINDPROGRAMNVPROC) ContextManager->loadFunction("glBindProgramNV");
-	pGlProgramStringARB = (PFNGLPROGRAMSTRINGARBPROC) ContextManager->loadFunction("glProgramStringARB");
-	pGlLoadProgramNV = (PFNGLLOADPROGRAMNVPROC) ContextManager->loadFunction("glLoadProgramNV");
-	pGlDeleteProgramsARB = (PFNGLDELETEPROGRAMSARBPROC) ContextManager->loadFunction("glDeleteProgramsARB");
-	pGlDeleteProgramsNV = (PFNGLDELETEPROGRAMSNVPROC) ContextManager->loadFunction("glDeleteProgramsNV");
-	pGlProgramLocalParameter4fvARB = (PFNGLPROGRAMLOCALPARAMETER4FVARBPROC) ContextManager->loadFunction("glProgramLocalParameter4fvARB");
-	pGlCreateShaderObjectARB = (PFNGLCREATESHADEROBJECTARBPROC) ContextManager->loadFunction("glCreateShaderObjectARB");
-	pGlCreateShader = (PFNGLCREATESHADERPROC) ContextManager->loadFunction("glCreateShader");
-	pGlShaderSourceARB = (PFNGLSHADERSOURCEARBPROC) ContextManager->loadFunction("glShaderSourceARB");
-	pGlShaderSource = (PFNGLSHADERSOURCEPROC) ContextManager->loadFunction("glShaderSource");
-	pGlCompileShaderARB = (PFNGLCOMPILESHADERARBPROC) ContextManager->loadFunction("glCompileShaderARB");
-	pGlCompileShader = (PFNGLCOMPILESHADERPROC) ContextManager->loadFunction("glCompileShader");
-	pGlCreateProgramObjectARB = (PFNGLCREATEPROGRAMOBJECTARBPROC) ContextManager->loadFunction("glCreateProgramObjectARB");
-	pGlCreateProgram = (PFNGLCREATEPROGRAMPROC) ContextManager->loadFunction("glCreateProgram");
-	pGlAttachObjectARB = (PFNGLATTACHOBJECTARBPROC) ContextManager->loadFunction("glAttachObjectARB");
-	pGlAttachShader = (PFNGLATTACHSHADERPROC) ContextManager->loadFunction("glAttachShader");
-	pGlLinkProgramARB = (PFNGLLINKPROGRAMARBPROC) ContextManager->loadFunction("glLinkProgramARB");
-	pGlLinkProgram = (PFNGLLINKPROGRAMPROC) ContextManager->loadFunction("glLinkProgram");
-	pGlUseProgramObjectARB = (PFNGLUSEPROGRAMOBJECTARBPROC) ContextManager->loadFunction("glUseProgramObjectARB");
-	pGlUseProgram = (PFNGLUSEPROGRAMPROC) ContextManager->loadFunction("glUseProgram");
-	pGlDeleteObjectARB = (PFNGLDELETEOBJECTARBPROC) ContextManager->loadFunction("glDeleteObjectARB");
-	pGlDeleteProgram = (PFNGLDELETEPROGRAMPROC) ContextManager->loadFunction("glDeleteProgram");
-	pGlDeleteShader = (PFNGLDELETESHADERPROC) ContextManager->loadFunction("glDeleteShader");
-	pGlGetAttachedShaders = (PFNGLGETATTACHEDSHADERSPROC) ContextManager->loadFunction("glGetAttachedShaders");
-	pGlGetAttachedObjectsARB = (PFNGLGETATTACHEDOBJECTSARBPROC) ContextManager->loadFunction("glGetAttachedObjectsARB");
-	pGlGetInfoLogARB = (PFNGLGETINFOLOGARBPROC) ContextManager->loadFunction("glGetInfoLogARB");
-	pGlGetShaderInfoLog = (PFNGLGETSHADERINFOLOGPROC) ContextManager->loadFunction("glGetShaderInfoLog");
-	pGlGetProgramInfoLog = (PFNGLGETPROGRAMINFOLOGPROC) ContextManager->loadFunction("glGetProgramInfoLog");
-	pGlGetObjectParameterivARB = (PFNGLGETOBJECTPARAMETERIVARBPROC) ContextManager->loadFunction("glGetObjectParameterivARB");
-	pGlGetShaderiv = (PFNGLGETSHADERIVPROC) ContextManager->loadFunction("glGetShaderiv");
-	pGlGetProgramiv = (PFNGLGETPROGRAMIVPROC) ContextManager->loadFunction("glGetProgramiv");
-	pGlGetUniformLocationARB = (PFNGLGETUNIFORMLOCATIONARBPROC) ContextManager->loadFunction("glGetUniformLocationARB");
-	pGlGetUniformLocation = (PFNGLGETUNIFORMLOCATIONPROC) ContextManager->loadFunction("glGetUniformLocation");
-	pGlUniform1fvARB = (PFNGLUNIFORM1FVARBPROC) ContextManager->loadFunction("glUniform1fvARB");
-	pGlUniform2fvARB = (PFNGLUNIFORM2FVARBPROC) ContextManager->loadFunction("glUniform2fvARB");
-	pGlUniform3fvARB = (PFNGLUNIFORM3FVARBPROC) ContextManager->loadFunction("glUniform3fvARB");
-	pGlUniform4fvARB = (PFNGLUNIFORM4FVARBPROC) ContextManager->loadFunction("glUniform4fvARB");
-	pGlUniform1ivARB = (PFNGLUNIFORM1IVARBPROC) ContextManager->loadFunction("glUniform1ivARB");
-	pGlUniform2ivARB = (PFNGLUNIFORM2IVARBPROC) ContextManager->loadFunction("glUniform2ivARB");
-	pGlUniform3ivARB = (PFNGLUNIFORM3IVARBPROC) ContextManager->loadFunction("glUniform3ivARB");
-	pGlUniform4ivARB = (PFNGLUNIFORM4IVARBPROC) ContextManager->loadFunction("glUniform4ivARB");
-	pGlUniform1uiv = (PFNGLUNIFORM1UIVPROC) ContextManager->loadFunction("glUniform1uiv");
-	pGlUniform2uiv = (PFNGLUNIFORM2UIVPROC) ContextManager->loadFunction("glUniform2uiv");
-	pGlUniform3uiv = (PFNGLUNIFORM3UIVPROC) ContextManager->loadFunction("glUniform3uiv");
-	pGlUniform4uiv = (PFNGLUNIFORM4UIVPROC) ContextManager->loadFunction("glUniform4uiv");
-	pGlUniformMatrix2fvARB = (PFNGLUNIFORMMATRIX2FVARBPROC) ContextManager->loadFunction("glUniformMatrix2fvARB");
-	pGlUniformMatrix2x3fv = (PFNGLUNIFORMMATRIX2X3FVPROC) ContextManager->loadFunction("glUniformMatrix2x3fv");
-	pGlUniformMatrix2x4fv = (PFNGLUNIFORMMATRIX2X4FVPROC)ContextManager->loadFunction("glUniformMatrix2x4fv");
-	pGlUniformMatrix3x2fv = (PFNGLUNIFORMMATRIX3X2FVPROC)ContextManager->loadFunction("glUniformMatrix3x2fv");
-	pGlUniformMatrix3fvARB = (PFNGLUNIFORMMATRIX3FVARBPROC) ContextManager->loadFunction("glUniformMatrix3fvARB");
-	pGlUniformMatrix3x4fv = (PFNGLUNIFORMMATRIX3X4FVPROC)ContextManager->loadFunction("glUniformMatrix3x4fv");
-	pGlUniformMatrix4x2fv = (PFNGLUNIFORMMATRIX4X2FVPROC)ContextManager->loadFunction("glUniformMatrix4x2fv");
-	pGlUniformMatrix4x3fv = (PFNGLUNIFORMMATRIX4X3FVPROC)ContextManager->loadFunction("glUniformMatrix4x3fv");
-	pGlUniformMatrix4fvARB = (PFNGLUNIFORMMATRIX4FVARBPROC) ContextManager->loadFunction("glUniformMatrix4fvARB");
-	pGlGetActiveUniformARB = (PFNGLGETACTIVEUNIFORMARBPROC) ContextManager->loadFunction("glGetActiveUniformARB");
-	pGlGetActiveUniform = (PFNGLGETACTIVEUNIFORMPROC) ContextManager->loadFunction("glGetActiveUniform");
+	pGlGenProgramsARB = function_cast<PFNGLGENPROGRAMSARBPROC>(ContextManager->loadFunction("glGenProgramsARB"));
+	pGlGenProgramsNV = function_cast<PFNGLGENPROGRAMSNVPROC>(ContextManager->loadFunction("glGenProgramsNV"));
+	pGlBindProgramARB = function_cast<PFNGLBINDPROGRAMARBPROC>(ContextManager->loadFunction("glBindProgramARB"));
+	pGlBindProgramNV = function_cast<PFNGLBINDPROGRAMNVPROC>(ContextManager->loadFunction("glBindProgramNV"));
+	pGlProgramStringARB = function_cast<PFNGLPROGRAMSTRINGARBPROC>(ContextManager->loadFunction("glProgramStringARB"));
+	pGlLoadProgramNV = function_cast<PFNGLLOADPROGRAMNVPROC>(ContextManager->loadFunction("glLoadProgramNV"));
+	pGlDeleteProgramsARB = function_cast<PFNGLDELETEPROGRAMSARBPROC>(ContextManager->loadFunction("glDeleteProgramsARB"));
+	pGlDeleteProgramsNV = function_cast<PFNGLDELETEPROGRAMSNVPROC>(ContextManager->loadFunction("glDeleteProgramsNV"));
+	pGlProgramLocalParameter4fvARB = function_cast<PFNGLPROGRAMLOCALPARAMETER4FVARBPROC>(ContextManager->loadFunction("glProgramLocalParameter4fvARB"));
+	pGlCreateShaderObjectARB = function_cast<PFNGLCREATESHADEROBJECTARBPROC>(ContextManager->loadFunction("glCreateShaderObjectARB"));
+	pGlCreateShader = function_cast<PFNGLCREATESHADERPROC>(ContextManager->loadFunction("glCreateShader"));
+	pGlShaderSourceARB = function_cast<PFNGLSHADERSOURCEARBPROC>(ContextManager->loadFunction("glShaderSourceARB"));
+	pGlShaderSource = function_cast<PFNGLSHADERSOURCEPROC>(ContextManager->loadFunction("glShaderSource"));
+	pGlCompileShaderARB = function_cast<PFNGLCOMPILESHADERARBPROC>(ContextManager->loadFunction("glCompileShaderARB"));
+	pGlCompileShader = function_cast<PFNGLCOMPILESHADERPROC>(ContextManager->loadFunction("glCompileShader"));
+	pGlCreateProgramObjectARB = function_cast<PFNGLCREATEPROGRAMOBJECTARBPROC>(ContextManager->loadFunction("glCreateProgramObjectARB"));
+	pGlCreateProgram = function_cast<PFNGLCREATEPROGRAMPROC>(ContextManager->loadFunction("glCreateProgram"));
+	pGlAttachObjectARB = function_cast<PFNGLATTACHOBJECTARBPROC>(ContextManager->loadFunction("glAttachObjectARB"));
+	pGlAttachShader = function_cast<PFNGLATTACHSHADERPROC>(ContextManager->loadFunction("glAttachShader"));
+	pGlLinkProgramARB = function_cast<PFNGLLINKPROGRAMARBPROC>(ContextManager->loadFunction("glLinkProgramARB"));
+	pGlLinkProgram = function_cast<PFNGLLINKPROGRAMPROC>(ContextManager->loadFunction("glLinkProgram"));
+	pGlUseProgramObjectARB = function_cast<PFNGLUSEPROGRAMOBJECTARBPROC>(ContextManager->loadFunction("glUseProgramObjectARB"));
+	pGlUseProgram = function_cast<PFNGLUSEPROGRAMPROC>(ContextManager->loadFunction("glUseProgram"));
+	pGlDeleteObjectARB = function_cast<PFNGLDELETEOBJECTARBPROC>(ContextManager->loadFunction("glDeleteObjectARB"));
+	pGlDeleteProgram = function_cast<PFNGLDELETEPROGRAMPROC>(ContextManager->loadFunction("glDeleteProgram"));
+	pGlDeleteShader = function_cast<PFNGLDELETESHADERPROC>(ContextManager->loadFunction("glDeleteShader"));
+	pGlGetAttachedShaders = function_cast<PFNGLGETATTACHEDSHADERSPROC>(ContextManager->loadFunction("glGetAttachedShaders"));
+	pGlGetAttachedObjectsARB = function_cast<PFNGLGETATTACHEDOBJECTSARBPROC>(ContextManager->loadFunction("glGetAttachedObjectsARB"));
+	pGlGetInfoLogARB = function_cast<PFNGLGETINFOLOGARBPROC>(ContextManager->loadFunction("glGetInfoLogARB"));
+	pGlGetShaderInfoLog = function_cast<PFNGLGETSHADERINFOLOGPROC>(ContextManager->loadFunction("glGetShaderInfoLog"));
+	pGlGetProgramInfoLog = function_cast<PFNGLGETPROGRAMINFOLOGPROC>(ContextManager->loadFunction("glGetProgramInfoLog"));
+	pGlGetObjectParameterivARB = function_cast<PFNGLGETOBJECTPARAMETERIVARBPROC>(ContextManager->loadFunction("glGetObjectParameterivARB"));
+	pGlGetShaderiv = function_cast<PFNGLGETSHADERIVPROC>(ContextManager->loadFunction("glGetShaderiv"));
+	pGlGetProgramiv = function_cast<PFNGLGETPROGRAMIVPROC>(ContextManager->loadFunction("glGetProgramiv"));
+	pGlGetUniformLocationARB = function_cast<PFNGLGETUNIFORMLOCATIONARBPROC>(ContextManager->loadFunction("glGetUniformLocationARB"));
+	pGlGetUniformLocation = function_cast<PFNGLGETUNIFORMLOCATIONPROC>(ContextManager->loadFunction("glGetUniformLocation"));
+	pGlUniform1fvARB = function_cast<PFNGLUNIFORM1FVARBPROC>(ContextManager->loadFunction("glUniform1fvARB"));
+	pGlUniform2fvARB = function_cast<PFNGLUNIFORM2FVARBPROC>(ContextManager->loadFunction("glUniform2fvARB"));
+	pGlUniform3fvARB = function_cast<PFNGLUNIFORM3FVARBPROC>(ContextManager->loadFunction("glUniform3fvARB"));
+	pGlUniform4fvARB = function_cast<PFNGLUNIFORM4FVARBPROC>(ContextManager->loadFunction("glUniform4fvARB"));
+	pGlUniform1ivARB = function_cast<PFNGLUNIFORM1IVARBPROC>(ContextManager->loadFunction("glUniform1ivARB"));
+	pGlUniform2ivARB = function_cast<PFNGLUNIFORM2IVARBPROC>(ContextManager->loadFunction("glUniform2ivARB"));
+	pGlUniform3ivARB = function_cast<PFNGLUNIFORM3IVARBPROC>(ContextManager->loadFunction("glUniform3ivARB"));
+	pGlUniform4ivARB = function_cast<PFNGLUNIFORM4IVARBPROC>(ContextManager->loadFunction("glUniform4ivARB"));
+	pGlUniform1uiv = function_cast<PFNGLUNIFORM1UIVPROC>(ContextManager->loadFunction("glUniform1uiv"));
+	pGlUniform2uiv = function_cast<PFNGLUNIFORM2UIVPROC>(ContextManager->loadFunction("glUniform2uiv"));
+	pGlUniform3uiv = function_cast<PFNGLUNIFORM3UIVPROC>(ContextManager->loadFunction("glUniform3uiv"));
+	pGlUniform4uiv = function_cast<PFNGLUNIFORM4UIVPROC>(ContextManager->loadFunction("glUniform4uiv"));
+	pGlUniformMatrix2fvARB = function_cast<PFNGLUNIFORMMATRIX2FVARBPROC>(ContextManager->loadFunction("glUniformMatrix2fvARB"));
+	pGlUniformMatrix2x3fv = function_cast<PFNGLUNIFORMMATRIX2X3FVPROC>(ContextManager->loadFunction("glUniformMatrix2x3fv"));
+	pGlUniformMatrix2x4fv = function_cast<PFNGLUNIFORMMATRIX2X4FVPROC>(ContextManager->loadFunction("glUniformMatrix2x4fv"));
+	pGlUniformMatrix3x2fv = function_cast<PFNGLUNIFORMMATRIX3X2FVPROC>(ContextManager->loadFunction("glUniformMatrix3x2fv"));
+	pGlUniformMatrix3fvARB = function_cast<PFNGLUNIFORMMATRIX3FVARBPROC>(ContextManager->loadFunction("glUniformMatrix3fvARB"));
+	pGlUniformMatrix3x4fv = function_cast<PFNGLUNIFORMMATRIX3X4FVPROC>(ContextManager->loadFunction("glUniformMatrix3x4fv"));
+	pGlUniformMatrix4x2fv = function_cast<PFNGLUNIFORMMATRIX4X2FVPROC>(ContextManager->loadFunction("glUniformMatrix4x2fv"));
+	pGlUniformMatrix4x3fv = function_cast<PFNGLUNIFORMMATRIX4X3FVPROC>(ContextManager->loadFunction("glUniformMatrix4x3fv"));
+	pGlUniformMatrix4fvARB = function_cast<PFNGLUNIFORMMATRIX4FVARBPROC>(ContextManager->loadFunction("glUniformMatrix4fvARB"));
+	pGlGetActiveUniformARB = function_cast<PFNGLGETACTIVEUNIFORMARBPROC>(ContextManager->loadFunction("glGetActiveUniformARB"));
+	pGlGetActiveUniform = function_cast<PFNGLGETACTIVEUNIFORMPROC>(ContextManager->loadFunction("glGetActiveUniform"));
 
 	// get point parameter extension
-	pGlPointParameterfARB = (PFNGLPOINTPARAMETERFARBPROC) ContextManager->loadFunction("glPointParameterfARB");
-	pGlPointParameterfvARB = (PFNGLPOINTPARAMETERFVARBPROC) ContextManager->loadFunction("glPointParameterfvARB");
+	pGlPointParameterfARB = function_cast<PFNGLPOINTPARAMETERFARBPROC>(ContextManager->loadFunction("glPointParameterfARB"));
+	pGlPointParameterfvARB = function_cast<PFNGLPOINTPARAMETERFVARBPROC>(ContextManager->loadFunction("glPointParameterfvARB"));
 
 	// get stencil extension
-	pGlStencilFuncSeparate = (PFNGLSTENCILFUNCSEPARATEPROC) ContextManager->loadFunction("glStencilFuncSeparate");
-	pGlStencilOpSeparate = (PFNGLSTENCILOPSEPARATEPROC) ContextManager->loadFunction("glStencilOpSeparate");
-	pGlStencilFuncSeparateATI = (PFNGLSTENCILFUNCSEPARATEATIPROC) ContextManager->loadFunction("glStencilFuncSeparateATI");
-	pGlStencilOpSeparateATI = (PFNGLSTENCILOPSEPARATEATIPROC) ContextManager->loadFunction("glStencilOpSeparateATI");
+	pGlStencilFuncSeparate = function_cast<PFNGLSTENCILFUNCSEPARATEPROC>(ContextManager->loadFunction("glStencilFuncSeparate"));
+	pGlStencilOpSeparate = function_cast<PFNGLSTENCILOPSEPARATEPROC>(ContextManager->loadFunction("glStencilOpSeparate"));
+	pGlStencilFuncSeparateATI = function_cast<PFNGLSTENCILFUNCSEPARATEATIPROC>(ContextManager->loadFunction("glStencilFuncSeparateATI"));
+	pGlStencilOpSeparateATI = function_cast<PFNGLSTENCILOPSEPARATEATIPROC>(ContextManager->loadFunction("glStencilOpSeparateATI"));
 
 	// compressed textures
-	pGlCompressedTexImage2D = (PFNGLCOMPRESSEDTEXIMAGE2DPROC) ContextManager->loadFunction("glCompressedTexImage2D");
-	pGlCompressedTexSubImage2D = (PFNGLCOMPRESSEDTEXSUBIMAGE2DPROC) ContextManager->loadFunction("glCompressedTexSubImage2D");
+	pGlCompressedTexImage2D = function_cast<PFNGLCOMPRESSEDTEXIMAGE2DPROC>(ContextManager->loadFunction("glCompressedTexImage2D"));
+	pGlCompressedTexSubImage2D = function_cast<PFNGLCOMPRESSEDTEXSUBIMAGE2DPROC>(ContextManager->loadFunction("glCompressedTexSubImage2D"));
 
 	// ARB FrameBufferObjects
-	pGlBindFramebuffer = (PFNGLBINDFRAMEBUFFERPROC) ContextManager->loadFunction("glBindFramebuffer");
-	pGlDeleteFramebuffers = (PFNGLDELETEFRAMEBUFFERSPROC) ContextManager->loadFunction("glDeleteFramebuffers");
-	pGlGenFramebuffers = (PFNGLGENFRAMEBUFFERSPROC) ContextManager->loadFunction("glGenFramebuffers");
-	pGlCheckFramebufferStatus = (PFNGLCHECKFRAMEBUFFERSTATUSPROC) ContextManager->loadFunction("glCheckFramebufferStatus");
-	pGlFramebufferTexture2D = (PFNGLFRAMEBUFFERTEXTURE2DPROC) ContextManager->loadFunction("glFramebufferTexture2D");
-	pGlBindRenderbuffer = (PFNGLBINDRENDERBUFFERPROC) ContextManager->loadFunction("glBindRenderbuffer");
-	pGlDeleteRenderbuffers = (PFNGLDELETERENDERBUFFERSPROC) ContextManager->loadFunction("glDeleteRenderbuffers");
-	pGlGenRenderbuffers = (PFNGLGENRENDERBUFFERSPROC) ContextManager->loadFunction("glGenRenderbuffers");
-	pGlRenderbufferStorage = (PFNGLRENDERBUFFERSTORAGEPROC) ContextManager->loadFunction("glRenderbufferStorage");
-	pGlFramebufferRenderbuffer = (PFNGLFRAMEBUFFERRENDERBUFFERPROC) ContextManager->loadFunction("glFramebufferRenderbuffer");
-	pGlGenerateMipmap = (PFNGLGENERATEMIPMAPPROC) ContextManager->loadFunction("glGenerateMipmap");
+	pGlBindFramebuffer = function_cast<PFNGLBINDFRAMEBUFFERPROC>(ContextManager->loadFunction("glBindFramebuffer"));
+	pGlDeleteFramebuffers = function_cast<PFNGLDELETEFRAMEBUFFERSPROC>(ContextManager->loadFunction("glDeleteFramebuffers"));
+	pGlGenFramebuffers = function_cast<PFNGLGENFRAMEBUFFERSPROC>(ContextManager->loadFunction("glGenFramebuffers"));
+	pGlCheckFramebufferStatus = function_cast<PFNGLCHECKFRAMEBUFFERSTATUSPROC>(ContextManager->loadFunction("glCheckFramebufferStatus"));
+	pGlFramebufferTexture2D = function_cast<PFNGLFRAMEBUFFERTEXTURE2DPROC>(ContextManager->loadFunction("glFramebufferTexture2D"));
+	pGlBindRenderbuffer = function_cast<PFNGLBINDRENDERBUFFERPROC>(ContextManager->loadFunction("glBindRenderbuffer"));
+	pGlDeleteRenderbuffers = function_cast<PFNGLDELETERENDERBUFFERSPROC>(ContextManager->loadFunction("glDeleteRenderbuffers"));
+	pGlGenRenderbuffers = function_cast<PFNGLGENRENDERBUFFERSPROC>(ContextManager->loadFunction("glGenRenderbuffers"));
+	pGlRenderbufferStorage = function_cast<PFNGLRENDERBUFFERSTORAGEPROC>(ContextManager->loadFunction("glRenderbufferStorage"));
+	pGlFramebufferRenderbuffer = function_cast<PFNGLFRAMEBUFFERRENDERBUFFERPROC>(ContextManager->loadFunction("glFramebufferRenderbuffer"));
+	pGlGenerateMipmap = function_cast<PFNGLGENERATEMIPMAPPROC>(ContextManager->loadFunction("glGenerateMipmap"));
 
 	// EXT FrameBufferObjects
-	pGlBindFramebufferEXT = (PFNGLBINDFRAMEBUFFEREXTPROC) ContextManager->loadFunction("glBindFramebufferEXT");
-	pGlDeleteFramebuffersEXT = (PFNGLDELETEFRAMEBUFFERSEXTPROC) ContextManager->loadFunction("glDeleteFramebuffersEXT");
-	pGlGenFramebuffersEXT = (PFNGLGENFRAMEBUFFERSEXTPROC) ContextManager->loadFunction("glGenFramebuffersEXT");
-	pGlCheckFramebufferStatusEXT = (PFNGLCHECKFRAMEBUFFERSTATUSEXTPROC) ContextManager->loadFunction("glCheckFramebufferStatusEXT");
-	pGlFramebufferTexture2DEXT = (PFNGLFRAMEBUFFERTEXTURE2DEXTPROC) ContextManager->loadFunction("glFramebufferTexture2DEXT");
-	pGlBindRenderbufferEXT = (PFNGLBINDRENDERBUFFEREXTPROC) ContextManager->loadFunction("glBindRenderbufferEXT");
-	pGlDeleteRenderbuffersEXT = (PFNGLDELETERENDERBUFFERSEXTPROC) ContextManager->loadFunction("glDeleteRenderbuffersEXT");
-	pGlGenRenderbuffersEXT = (PFNGLGENRENDERBUFFERSEXTPROC) ContextManager->loadFunction("glGenRenderbuffersEXT");
-	pGlRenderbufferStorageEXT = (PFNGLRENDERBUFFERSTORAGEEXTPROC) ContextManager->loadFunction("glRenderbufferStorageEXT");
-	pGlFramebufferRenderbufferEXT = (PFNGLFRAMEBUFFERRENDERBUFFEREXTPROC) ContextManager->loadFunction("glFramebufferRenderbufferEXT");
-	pGlGenerateMipmapEXT = (PFNGLGENERATEMIPMAPEXTPROC) ContextManager->loadFunction("glGenerateMipmapEXT");
-	pGlDrawBuffersARB = (PFNGLDRAWBUFFERSARBPROC) ContextManager->loadFunction("glDrawBuffersARB");
-	pGlDrawBuffersATI = (PFNGLDRAWBUFFERSATIPROC) ContextManager->loadFunction("glDrawBuffersATI");
+	pGlBindFramebufferEXT = function_cast<PFNGLBINDFRAMEBUFFEREXTPROC>(ContextManager->loadFunction("glBindFramebufferEXT"));
+	pGlDeleteFramebuffersEXT = function_cast<PFNGLDELETEFRAMEBUFFERSEXTPROC>(ContextManager->loadFunction("glDeleteFramebuffersEXT"));
+	pGlGenFramebuffersEXT = function_cast<PFNGLGENFRAMEBUFFERSEXTPROC>(ContextManager->loadFunction("glGenFramebuffersEXT"));
+	pGlCheckFramebufferStatusEXT = function_cast<PFNGLCHECKFRAMEBUFFERSTATUSEXTPROC>(ContextManager->loadFunction("glCheckFramebufferStatusEXT"));
+	pGlFramebufferTexture2DEXT = function_cast<PFNGLFRAMEBUFFERTEXTURE2DEXTPROC>(ContextManager->loadFunction("glFramebufferTexture2DEXT"));
+	pGlBindRenderbufferEXT = function_cast<PFNGLBINDRENDERBUFFEREXTPROC>(ContextManager->loadFunction("glBindRenderbufferEXT"));
+	pGlDeleteRenderbuffersEXT = function_cast<PFNGLDELETERENDERBUFFERSEXTPROC>(ContextManager->loadFunction("glDeleteRenderbuffersEXT"));
+	pGlGenRenderbuffersEXT = function_cast<PFNGLGENRENDERBUFFERSEXTPROC>(ContextManager->loadFunction("glGenRenderbuffersEXT"));
+	pGlRenderbufferStorageEXT = function_cast<PFNGLRENDERBUFFERSTORAGEEXTPROC>(ContextManager->loadFunction("glRenderbufferStorageEXT"));
+	pGlFramebufferRenderbufferEXT = function_cast<PFNGLFRAMEBUFFERRENDERBUFFEREXTPROC>(ContextManager->loadFunction("glFramebufferRenderbufferEXT"));
+	pGlGenerateMipmapEXT = function_cast<PFNGLGENERATEMIPMAPEXTPROC>(ContextManager->loadFunction("glGenerateMipmapEXT"));
+	pGlDrawBuffersARB = function_cast<PFNGLDRAWBUFFERSARBPROC>(ContextManager->loadFunction("glDrawBuffersARB"));
+	pGlDrawBuffersATI = function_cast<PFNGLDRAWBUFFERSATIPROC>(ContextManager->loadFunction("glDrawBuffersATI"));
 
 	// get vertex buffer extension
-	pGlGenBuffersARB = (PFNGLGENBUFFERSARBPROC) ContextManager->loadFunction("glGenBuffersARB");
-	pGlBindBufferARB = (PFNGLBINDBUFFERARBPROC) ContextManager->loadFunction("glBindBufferARB");
-	pGlBufferDataARB = (PFNGLBUFFERDATAARBPROC) ContextManager->loadFunction("glBufferDataARB");
-	pGlDeleteBuffersARB = (PFNGLDELETEBUFFERSARBPROC) ContextManager->loadFunction("glDeleteBuffersARB");
-	pGlBufferSubDataARB= (PFNGLBUFFERSUBDATAARBPROC) ContextManager->loadFunction("glBufferSubDataARB");
-	pGlGetBufferSubDataARB= (PFNGLGETBUFFERSUBDATAARBPROC)ContextManager->loadFunction("glGetBufferSubDataARB");
-	pGlMapBufferARB= (PFNGLMAPBUFFERARBPROC) ContextManager->loadFunction("glMapBufferARB");
-	pGlUnmapBufferARB= (PFNGLUNMAPBUFFERARBPROC) ContextManager->loadFunction("glUnmapBufferARB");
-	pGlIsBufferARB= (PFNGLISBUFFERARBPROC) ContextManager->loadFunction("glIsBufferARB");
-	pGlGetBufferParameterivARB= (PFNGLGETBUFFERPARAMETERIVARBPROC) ContextManager->loadFunction("glGetBufferParameterivARB");
-	pGlGetBufferPointervARB= (PFNGLGETBUFFERPOINTERVARBPROC) ContextManager->loadFunction("glGetBufferPointervARB");
-	pGlProvokingVertexARB= (PFNGLPROVOKINGVERTEXPROC) ContextManager->loadFunction("glProvokingVertex");
-	pGlProvokingVertexEXT= (PFNGLPROVOKINGVERTEXEXTPROC) ContextManager->loadFunction("glProvokingVertexEXT");
-	pGlProgramParameteriARB= (PFNGLPROGRAMPARAMETERIARBPROC) ContextManager->loadFunction("glProgramParameteriARB");
-	pGlProgramParameteriEXT= (PFNGLPROGRAMPARAMETERIEXTPROC) ContextManager->loadFunction("glProgramParameteriEXT");
+	pGlGenBuffersARB = function_cast<PFNGLGENBUFFERSARBPROC>(ContextManager->loadFunction("glGenBuffersARB"));
+	pGlBindBufferARB = function_cast<PFNGLBINDBUFFERARBPROC>(ContextManager->loadFunction("glBindBufferARB"));
+	pGlBufferDataARB = function_cast<PFNGLBUFFERDATAARBPROC>(ContextManager->loadFunction("glBufferDataARB"));
+	pGlDeleteBuffersARB = function_cast<PFNGLDELETEBUFFERSARBPROC>(ContextManager->loadFunction("glDeleteBuffersARB"));
+	pGlBufferSubDataARB= function_cast<PFNGLBUFFERSUBDATAARBPROC>(ContextManager->loadFunction("glBufferSubDataARB"));
+	pGlGetBufferSubDataARB= function_cast<PFNGLGETBUFFERSUBDATAARBPROC>(ContextManager->loadFunction("glGetBufferSubDataARB"));
+	pGlMapBufferARB= function_cast<PFNGLMAPBUFFERARBPROC>(ContextManager->loadFunction("glMapBufferARB"));
+	pGlUnmapBufferARB= function_cast<PFNGLUNMAPBUFFERARBPROC>(ContextManager->loadFunction("glUnmapBufferARB"));
+	pGlIsBufferARB= function_cast<PFNGLISBUFFERARBPROC>(ContextManager->loadFunction("glIsBufferARB"));
+	pGlGetBufferParameterivARB= function_cast<PFNGLGETBUFFERPARAMETERIVARBPROC>(ContextManager->loadFunction("glGetBufferParameterivARB"));
+	pGlGetBufferPointervARB= function_cast<PFNGLGETBUFFERPOINTERVARBPROC>(ContextManager->loadFunction("glGetBufferPointervARB"));
+	pGlProvokingVertexARB= function_cast<PFNGLPROVOKINGVERTEXPROC>(ContextManager->loadFunction("glProvokingVertex"));
+	pGlProvokingVertexEXT= function_cast<PFNGLPROVOKINGVERTEXEXTPROC>(ContextManager->loadFunction("glProvokingVertexEXT"));
+	pGlProgramParameteriARB= function_cast<PFNGLPROGRAMPARAMETERIARBPROC>(ContextManager->loadFunction("glProgramParameteriARB"));
+	pGlProgramParameteriEXT= function_cast<PFNGLPROGRAMPARAMETERIEXTPROC>(ContextManager->loadFunction("glProgramParameteriEXT"));
 
 	// occlusion query
-	pGlGenQueriesARB = (PFNGLGENQUERIESARBPROC) ContextManager->loadFunction("glGenQueriesARB");
-	pGlDeleteQueriesARB = (PFNGLDELETEQUERIESARBPROC) ContextManager->loadFunction("glDeleteQueriesARB");
-	pGlIsQueryARB = (PFNGLISQUERYARBPROC) ContextManager->loadFunction("glIsQueryARB");
-	pGlBeginQueryARB = (PFNGLBEGINQUERYARBPROC) ContextManager->loadFunction("glBeginQueryARB");
-	pGlEndQueryARB = (PFNGLENDQUERYARBPROC) ContextManager->loadFunction("glEndQueryARB");
-	pGlGetQueryivARB = (PFNGLGETQUERYIVARBPROC) ContextManager->loadFunction("glGetQueryivARB");
-	pGlGetQueryObjectivARB = (PFNGLGETQUERYOBJECTIVARBPROC) ContextManager->loadFunction("glGetQueryObjectivARB");
-	pGlGetQueryObjectuivARB = (PFNGLGETQUERYOBJECTUIVARBPROC) ContextManager->loadFunction("glGetQueryObjectuivARB");
-	pGlGenOcclusionQueriesNV = (PFNGLGENOCCLUSIONQUERIESNVPROC) ContextManager->loadFunction("glGenOcclusionQueriesNV");
-	pGlDeleteOcclusionQueriesNV = (PFNGLDELETEOCCLUSIONQUERIESNVPROC) ContextManager->loadFunction("glDeleteOcclusionQueriesNV");
-	pGlIsOcclusionQueryNV = (PFNGLISOCCLUSIONQUERYNVPROC) ContextManager->loadFunction("glIsOcclusionQueryNV");
-	pGlBeginOcclusionQueryNV = (PFNGLBEGINOCCLUSIONQUERYNVPROC) ContextManager->loadFunction("glBeginOcclusionQueryNV");
-	pGlEndOcclusionQueryNV = (PFNGLENDOCCLUSIONQUERYNVPROC) ContextManager->loadFunction("glEndOcclusionQueryNV");
-	pGlGetOcclusionQueryivNV = (PFNGLGETOCCLUSIONQUERYIVNVPROC) ContextManager->loadFunction("glGetOcclusionQueryivNV");
-	pGlGetOcclusionQueryuivNV = (PFNGLGETOCCLUSIONQUERYUIVNVPROC) ContextManager->loadFunction("glGetOcclusionQueryuivNV");
+	pGlGenQueriesARB = function_cast<PFNGLGENQUERIESARBPROC>(ContextManager->loadFunction("glGenQueriesARB"));
+	pGlDeleteQueriesARB = function_cast<PFNGLDELETEQUERIESARBPROC>(ContextManager->loadFunction("glDeleteQueriesARB"));
+	pGlIsQueryARB = function_cast<PFNGLISQUERYARBPROC>(ContextManager->loadFunction("glIsQueryARB"));
+	pGlBeginQueryARB = function_cast<PFNGLBEGINQUERYARBPROC>(ContextManager->loadFunction("glBeginQueryARB"));
+	pGlEndQueryARB = function_cast<PFNGLENDQUERYARBPROC>(ContextManager->loadFunction("glEndQueryARB"));
+	pGlGetQueryivARB = function_cast<PFNGLGETQUERYIVARBPROC>(ContextManager->loadFunction("glGetQueryivARB"));
+	pGlGetQueryObjectivARB = function_cast<PFNGLGETQUERYOBJECTIVARBPROC>(ContextManager->loadFunction("glGetQueryObjectivARB"));
+	pGlGetQueryObjectuivARB = function_cast<PFNGLGETQUERYOBJECTUIVARBPROC>(ContextManager->loadFunction("glGetQueryObjectuivARB"));
+	pGlGenOcclusionQueriesNV = function_cast<PFNGLGENOCCLUSIONQUERIESNVPROC>(ContextManager->loadFunction("glGenOcclusionQueriesNV"));
+	pGlDeleteOcclusionQueriesNV = function_cast<PFNGLDELETEOCCLUSIONQUERIESNVPROC>(ContextManager->loadFunction("glDeleteOcclusionQueriesNV"));
+	pGlIsOcclusionQueryNV = function_cast<PFNGLISOCCLUSIONQUERYNVPROC>(ContextManager->loadFunction("glIsOcclusionQueryNV"));
+	pGlBeginOcclusionQueryNV = function_cast<PFNGLBEGINOCCLUSIONQUERYNVPROC>(ContextManager->loadFunction("glBeginOcclusionQueryNV"));
+	pGlEndOcclusionQueryNV = function_cast<PFNGLENDOCCLUSIONQUERYNVPROC>(ContextManager->loadFunction("glEndOcclusionQueryNV"));
+	pGlGetOcclusionQueryivNV = function_cast<PFNGLGETOCCLUSIONQUERYIVNVPROC>(ContextManager->loadFunction("glGetOcclusionQueryivNV"));
+	pGlGetOcclusionQueryuivNV = function_cast<PFNGLGETOCCLUSIONQUERYUIVNVPROC>(ContextManager->loadFunction("glGetOcclusionQueryuivNV"));
 
 	// blend
-	pGlBlendFuncSeparateEXT = (PFNGLBLENDFUNCSEPARATEEXTPROC) ContextManager->loadFunction("glBlendFuncSeparateEXT");
-	pGlBlendFuncSeparate = (PFNGLBLENDFUNCSEPARATEPROC) ContextManager->loadFunction("glBlendFuncSeparate");
-	pGlBlendEquationEXT = (PFNGLBLENDEQUATIONEXTPROC) ContextManager->loadFunction("glBlendEquationEXT");
-	pGlBlendEquation = (PFNGLBLENDEQUATIONPROC) ContextManager->loadFunction("glBlendEquation");
-	pGlBlendEquationSeparateEXT = (PFNGLBLENDEQUATIONSEPARATEEXTPROC) ContextManager->loadFunction("glBlendEquationSeparateEXT");
-	pGlBlendEquationSeparate = (PFNGLBLENDEQUATIONSEPARATEPROC) ContextManager->loadFunction("glBlendEquationSeparate");
+	pGlBlendFuncSeparateEXT = function_cast<PFNGLBLENDFUNCSEPARATEEXTPROC>(ContextManager->loadFunction("glBlendFuncSeparateEXT"));
+	pGlBlendFuncSeparate = function_cast<PFNGLBLENDFUNCSEPARATEPROC>(ContextManager->loadFunction("glBlendFuncSeparate"));
+	pGlBlendEquationEXT = function_cast<PFNGLBLENDEQUATIONEXTPROC>(ContextManager->loadFunction("glBlendEquationEXT"));
+	pGlBlendEquation = function_cast<PFNGLBLENDEQUATIONPROC>(ContextManager->loadFunction("glBlendEquation"));
+	pGlBlendEquationSeparateEXT = function_cast<PFNGLBLENDEQUATIONSEPARATEEXTPROC>(ContextManager->loadFunction("glBlendEquationSeparateEXT"));
+	pGlBlendEquationSeparate = function_cast<PFNGLBLENDEQUATIONSEPARATEPROC>(ContextManager->loadFunction("glBlendEquationSeparate"));
 
 	// indexed
-	pGlEnableIndexedEXT = (PFNGLENABLEINDEXEDEXTPROC) ContextManager->loadFunction("glEnableIndexedEXT");
-	pGlDisableIndexedEXT = (PFNGLDISABLEINDEXEDEXTPROC) ContextManager->loadFunction("glDisableIndexedEXT");
-	pGlColorMaskIndexedEXT = (PFNGLCOLORMASKINDEXEDEXTPROC) ContextManager->loadFunction("glColorMaskIndexedEXT");
-	pGlBlendFuncIndexedAMD = (PFNGLBLENDFUNCINDEXEDAMDPROC) ContextManager->loadFunction("glBlendFuncIndexedAMD");
-	pGlBlendFunciARB = (PFNGLBLENDFUNCIPROC) ContextManager->loadFunction("glBlendFunciARB");
-	pGlBlendFuncSeparateIndexedAMD = (PFNGLBLENDFUNCSEPARATEINDEXEDAMDPROC) ContextManager->loadFunction("glBlendFuncSeparateIndexedAMD");
-	pGlBlendFuncSeparateiARB = (PFNGLBLENDFUNCSEPARATEIPROC) ContextManager->loadFunction("glBlendFuncSeparateiARB");
-	pGlBlendEquationIndexedAMD = (PFNGLBLENDEQUATIONINDEXEDAMDPROC) ContextManager->loadFunction("glBlendEquationIndexedAMD");
-	pGlBlendEquationiARB = (PFNGLBLENDEQUATIONIPROC) ContextManager->loadFunction("glBlendEquationiARB");
-	pGlBlendEquationSeparateIndexedAMD = (PFNGLBLENDEQUATIONSEPARATEINDEXEDAMDPROC) ContextManager->loadFunction("glBlendEquationSeparateIndexedAMD");
-	pGlBlendEquationSeparateiARB = (PFNGLBLENDEQUATIONSEPARATEIPROC) ContextManager->loadFunction("glBlendEquationSeparateiARB");
+	pGlEnableIndexedEXT = function_cast<PFNGLENABLEINDEXEDEXTPROC>(ContextManager->loadFunction("glEnableIndexedEXT"));
+	pGlDisableIndexedEXT = function_cast<PFNGLDISABLEINDEXEDEXTPROC>(ContextManager->loadFunction("glDisableIndexedEXT"));
+	pGlColorMaskIndexedEXT = function_cast<PFNGLCOLORMASKINDEXEDEXTPROC>(ContextManager->loadFunction("glColorMaskIndexedEXT"));
+	pGlBlendFuncIndexedAMD = function_cast<PFNGLBLENDFUNCINDEXEDAMDPROC>(ContextManager->loadFunction("glBlendFuncIndexedAMD"));
+	pGlBlendFunciARB = function_cast<PFNGLBLENDFUNCIPROC>(ContextManager->loadFunction("glBlendFunciARB"));
+	pGlBlendFuncSeparateIndexedAMD = function_cast<PFNGLBLENDFUNCSEPARATEINDEXEDAMDPROC>(ContextManager->loadFunction("glBlendFuncSeparateIndexedAMD"));
+	pGlBlendFuncSeparateiARB = function_cast<PFNGLBLENDFUNCSEPARATEIPROC>(ContextManager->loadFunction("glBlendFuncSeparateiARB"));
+	pGlBlendEquationIndexedAMD = function_cast<PFNGLBLENDEQUATIONINDEXEDAMDPROC>(ContextManager->loadFunction("glBlendEquationIndexedAMD"));
+	pGlBlendEquationiARB = function_cast<PFNGLBLENDEQUATIONIPROC>(ContextManager->loadFunction("glBlendEquationiARB"));
+	pGlBlendEquationSeparateIndexedAMD = function_cast<PFNGLBLENDEQUATIONSEPARATEINDEXEDAMDPROC>(ContextManager->loadFunction("glBlendEquationSeparateIndexedAMD"));
+	pGlBlendEquationSeparateiARB = function_cast<PFNGLBLENDEQUATIONSEPARATEIPROC>(ContextManager->loadFunction("glBlendEquationSeparateiARB"));
 
-	pGlTextureStorage2D = (PFNGLTEXTURESTORAGE2DPROC) ContextManager->loadFunction("glTextureStorage2D");
-	pGlTextureStorage3D = (PFNGLTEXTURESTORAGE3DPROC) ContextManager->loadFunction("glTextureStorage3D");
-	pGlTextureSubImage2D = (PFNGLTEXTURESUBIMAGE2DPROC)ContextManager->loadFunction("glTextureSubImage2D");
-	pGlGetTextureImage = (PFNGLGETTEXTUREIMAGEPROC)ContextManager->loadFunction("glGetTextureImage");
-	pGlNamedFramebufferTexture = (PFNGLNAMEDFRAMEBUFFERTEXTUREPROC) ContextManager->loadFunction("glNamedFramebufferTexture");
-	pGlTextureParameteri = (PFNGLTEXTUREPARAMETERIPROC) ContextManager->loadFunction("glTextureParameteri");
-	pGlTextureParameterf = (PFNGLTEXTUREPARAMETERFPROC)ContextManager->loadFunction("glTextureParameterf");
-	pGlTextureParameteriv = (PFNGLTEXTUREPARAMETERIVPROC)ContextManager->loadFunction("glTextureParameteriv");
-	pGlTextureParameterfv = (PFNGLTEXTUREPARAMETERFVPROC)ContextManager->loadFunction("glTextureParameterfv");
+	pGlTextureStorage2D = function_cast<PFNGLTEXTURESTORAGE2DPROC>(ContextManager->loadFunction("glTextureStorage2D"));
+	pGlTextureStorage3D = function_cast<PFNGLTEXTURESTORAGE3DPROC>(ContextManager->loadFunction("glTextureStorage3D"));
+	pGlTextureSubImage2D = function_cast<PFNGLTEXTURESUBIMAGE2DPROC>(ContextManager->loadFunction("glTextureSubImage2D"));
+	pGlGetTextureImage = function_cast<PFNGLGETTEXTUREIMAGEPROC>(ContextManager->loadFunction("glGetTextureImage"));
+	pGlNamedFramebufferTexture = function_cast<PFNGLNAMEDFRAMEBUFFERTEXTUREPROC>(ContextManager->loadFunction("glNamedFramebufferTexture"));
+	pGlTextureParameteri = function_cast<PFNGLTEXTUREPARAMETERIPROC>(ContextManager->loadFunction("glTextureParameteri"));
+	pGlTextureParameterf = function_cast<PFNGLTEXTUREPARAMETERFPROC>(ContextManager->loadFunction("glTextureParameterf"));
+	pGlTextureParameteriv = function_cast<PFNGLTEXTUREPARAMETERIVPROC>(ContextManager->loadFunction("glTextureParameteriv"));
+	pGlTextureParameterfv = function_cast<PFNGLTEXTUREPARAMETERFVPROC>(ContextManager->loadFunction("glTextureParameterfv"));
 
-	pGlCreateTextures = (PFNGLCREATETEXTURESPROC) ContextManager->loadFunction("glCreateTextures");
-	pGlCreateFramebuffers = (PFNGLCREATEFRAMEBUFFERSPROC) ContextManager->loadFunction("glCreateFramebuffers");
-	pGlBindTextures = (PFNGLBINDTEXTURESPROC) ContextManager->loadFunction("glBindTextures");
-	pGlGenerateTextureMipmap = (PFNGLGENERATETEXTUREMIPMAPPROC) ContextManager->loadFunction("glGenerateTextureMipmap");
+	pGlCreateTextures = function_cast<PFNGLCREATETEXTURESPROC>(ContextManager->loadFunction("glCreateTextures"));
+	pGlCreateFramebuffers = function_cast<PFNGLCREATEFRAMEBUFFERSPROC>(ContextManager->loadFunction("glCreateFramebuffers"));
+	pGlBindTextures = function_cast<PFNGLBINDTEXTURESPROC>(ContextManager->loadFunction("glBindTextures"));
+	pGlGenerateTextureMipmap = function_cast<PFNGLGENERATETEXTUREMIPMAPPROC>(ContextManager->loadFunction("glGenerateTextureMipmap"));
 	//==============================
-	pGlTextureStorage2DEXT = (PFNGLTEXTURESTORAGE2DEXTPROC)ContextManager->loadFunction("glTextureStorage2DEXT");
-	pGlTexStorage2D = (PFNGLTEXSTORAGE2DPROC)ContextManager->loadFunction("glTexStorage2D");
-	pGlTextureStorage3DEXT = (PFNGLTEXTURESTORAGE3DEXTPROC)ContextManager->loadFunction("glTextureStorage3DEXT");
-	pGlTexStorage3D = (PFNGLTEXSTORAGE3DPROC)ContextManager->loadFunction("glTexStorage3D");
-	pGlTextureSubImage2DEXT = (PFNGLTEXTURESUBIMAGE2DEXTPROC)ContextManager->loadFunction("glTextureSubImage2DEXT");
-	pGlGetTextureImageEXT = (PFNGLGETTEXTUREIMAGEEXTPROC)ContextManager->loadFunction("glGetTextureImageEXT");
-	pGlNamedFramebufferTextureEXT = (PFNGLNAMEDFRAMEBUFFERTEXTUREEXTPROC)ContextManager->loadFunction("glNamedFramebufferTextureEXT");
-	pGlFramebufferTexture = (PFNGLFRAMEBUFFERTEXTUREPROC)ContextManager->loadFunction("glFramebufferTexture");
-	pGlActiveTexture = (PFNGLACTIVETEXTUREPROC)ContextManager->loadFunction("glActiveTexture");
-	pGlGenerateTextureMipmapEXT = (PFNGLGENERATETEXTUREMIPMAPEXTPROC) ContextManager->loadFunction("glGenerateTextureMipmapEXT");
+	pGlTextureStorage2DEXT = function_cast<PFNGLTEXTURESTORAGE2DEXTPROC>(ContextManager->loadFunction("glTextureStorage2DEXT"));
+	pGlTexStorage2D = function_cast<PFNGLTEXSTORAGE2DPROC>(ContextManager->loadFunction("glTexStorage2D"));
+	pGlTextureStorage3DEXT = function_cast<PFNGLTEXTURESTORAGE3DEXTPROC>(ContextManager->loadFunction("glTextureStorage3DEXT"));
+	pGlTexStorage3D = function_cast<PFNGLTEXSTORAGE3DPROC>(ContextManager->loadFunction("glTexStorage3D"));
+	pGlTextureSubImage2DEXT = function_cast<PFNGLTEXTURESUBIMAGE2DEXTPROC>(ContextManager->loadFunction("glTextureSubImage2DEXT"));
+	pGlGetTextureImageEXT = function_cast<PFNGLGETTEXTUREIMAGEEXTPROC>(ContextManager->loadFunction("glGetTextureImageEXT"));
+	pGlNamedFramebufferTextureEXT = function_cast<PFNGLNAMEDFRAMEBUFFERTEXTUREEXTPROC>(ContextManager->loadFunction("glNamedFramebufferTextureEXT"));
+	pGlFramebufferTexture = function_cast<PFNGLFRAMEBUFFERTEXTUREPROC>(ContextManager->loadFunction("glFramebufferTexture"));
+	pGlActiveTexture = function_cast<PFNGLACTIVETEXTUREPROC>(ContextManager->loadFunction("glActiveTexture"));
+	pGlGenerateTextureMipmapEXT = function_cast<PFNGLGENERATETEXTUREMIPMAPEXTPROC>(ContextManager->loadFunction("glGenerateTextureMipmapEXT"));
 #endif // use extension pointer
 
 	GLint num=0;

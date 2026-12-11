@@ -8,6 +8,7 @@
 
 #ifdef _IRR_COMPILE_WITH_OGLES1_
 
+#include "IrrFunctionCast.h"
 #include "irrString.h"
 #include "SMaterial.h"
 #include "fast_atof.h"
@@ -78,14 +79,14 @@ namespace video
 		Feature.ColorAttachment = 1;
 
 #if defined(_IRR_OGLES1_USE_EXTPOINTER_)
-		pGlBlendEquationOES = (PFNGLBLENDEQUATIONOESPROC)ContextManager->loadFunction("glBlendEquationOES");
-		pGlBlendFuncSeparateOES = (PFNGLBLENDFUNCSEPARATEOESPROC)ContextManager->loadFunction("glBlendFuncSeparateOES");
-		pGlBindFramebufferOES = (PFNGLBINDFRAMEBUFFEROESPROC)ContextManager->loadFunction("glBindFramebufferOES");
-		pGlDeleteFramebuffersOES = (PFNGLDELETEFRAMEBUFFERSOESPROC)ContextManager->loadFunction("glDeleteFramebuffersOES");
-		pGlGenFramebuffersOES = (PFNGLGENFRAMEBUFFERSOESPROC)ContextManager->loadFunction("glGenFramebuffersOES");
-		pGlCheckFramebufferStatusOES = (PFNGLCHECKFRAMEBUFFERSTATUSOESPROC)ContextManager->loadFunction("glCheckFramebufferStatusOES");
-		pGlFramebufferTexture2DOES = (PFNGLFRAMEBUFFERTEXTURE2DOESPROC)ContextManager->loadFunction("glFramebufferTexture2DOES");
-		pGlGenerateMipmapOES = (PFNGLGENERATEMIPMAPOESPROC)ContextManager->loadFunction("glGenerateMipmapOES");
+		pGlBlendEquationOES = function_cast<PFNGLBLENDEQUATIONOESPROC>(ContextManager->loadFunction("glBlendEquationOES"));
+		pGlBlendFuncSeparateOES = function_cast<PFNGLBLENDFUNCSEPARATEOESPROC>(ContextManager->loadFunction("glBlendFuncSeparateOES"));
+		pGlBindFramebufferOES = function_cast<PFNGLBINDFRAMEBUFFEROESPROC>(ContextManager->loadFunction("glBindFramebufferOES"));
+		pGlDeleteFramebuffersOES = function_cast<PFNGLDELETEFRAMEBUFFERSOESPROC>(ContextManager->loadFunction("glDeleteFramebuffersOES"));
+		pGlGenFramebuffersOES = function_cast<PFNGLGENFRAMEBUFFERSOESPROC>(ContextManager->loadFunction("glGenFramebuffersOES"));
+		pGlCheckFramebufferStatusOES = function_cast<PFNGLCHECKFRAMEBUFFERSTATUSOESPROC>(ContextManager->loadFunction("glCheckFramebufferStatusOES"));
+		pGlFramebufferTexture2DOES = function_cast<PFNGLFRAMEBUFFERTEXTURE2DOESPROC>(ContextManager->loadFunction("glFramebufferTexture2DOES"));
+		pGlGenerateMipmapOES = function_cast<PFNGLGENERATEMIPMAPOESPROC>(ContextManager->loadFunction("glGenerateMipmapOES"));
 #endif
 	}
 
