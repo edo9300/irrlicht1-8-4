@@ -15,7 +15,7 @@
 #include "os.h"
 
 #include "COGLESCommon.h"
-#include "GLES/glplatform.h"
+#include "vendored/GLES/glplatform.h"
 
 namespace irr {
 namespace video {

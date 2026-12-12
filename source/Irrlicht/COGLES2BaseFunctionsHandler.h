@@ -15,7 +15,7 @@
 #include "os.h"
 
 #include "COGLES2Common.h"
-#include "GLES2/gl2platform.h"
+#include "vendored/GLES2/gl2platform.h"
 
 namespace irr {
 namespace video {

@@ -17,14 +17,14 @@
 #include <EGL/eglplatform.h>
 typedef char GLchar;
 #elif defined(_IRR_DYNAMIC_OPENGL_ES_1_)
-#include "GLES/gl.h"
-#include "GLES/glext.h"
+#include "vendored/GLES/gl.h"
+#include "vendored/GLES/glext.h"
 #else	// or only when defined(_IRR_COMPILE_WITH_ANDROID_DEVICE_) ?
 #include <GLES/gl.h>
 #include <GLES/glext.h>
 #include <EGL/eglplatform.h>
 #if defined(_IRR_OGLES1_USE_EXTPOINTER_)
-#include "gles-ext.h"
+#include "vendored/gles-ext.h"
 #endif
 #endif
 
