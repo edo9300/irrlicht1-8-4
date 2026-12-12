@@ -91,6 +91,7 @@ CEGLManager::CEGLManager(const SIrrlichtCreationParameters& params, const SExpos
 
 #ifdef _WIN32
 #define LoadFunction(lib, name) GetProcAddress((HMODULE)lib, name)
+#define FreeLibrary(lib) FreeLibrary((HMODULE)lib)
 #else
 #define LoadFunction(lib, name) dlsym(lib, name)
 #define LoadLibrary(name) dlopen(name, RTLD_LAZY)
