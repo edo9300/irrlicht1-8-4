@@ -24,7 +24,7 @@ typedef char GLchar;
 #include <GLES/glext.h>
 #include <EGL/eglplatform.h>
 #if defined(_IRR_OGLES1_USE_EXTPOINTER_)
-#include "vendored/gles-ext.h"
+#include "vendored/GLES/glext.h"
 #endif
 #endif
 

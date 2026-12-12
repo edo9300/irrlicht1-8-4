@@ -25,7 +25,7 @@
 #include "vendored/GLES2/gl2ext.h"
 typedef char GLchar;
 #if defined(_IRR_OGLES2_USE_EXTPOINTER_)
-#include "vendored/gles2-ext.h"
+#include "vendored/GLES2/gl2ext.h"
 #endif
 #else
 #if defined(_IRR_OGLES2_USE_EXTPOINTER_)
@@ -36,7 +36,7 @@ typedef char GLchar;
 #include <EGL/eglplatform.h>
 typedef char GLchar;
 #if defined(_IRR_OGLES2_USE_EXTPOINTER_)
-#include "gles2-ext.h"
+#include "vendored/GLES2/gl2ext.h"
 #endif
 #endif
 

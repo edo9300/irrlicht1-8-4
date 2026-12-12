@@ -17,9 +17,9 @@
 	#endif
 	#include <GL/gl.h>
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
-		#include "vendored/glext.h"
+		#include "vendored/GL/glext.h"
 	#endif
-	#include "vendored/wglext.h"
+	#include "vendored/GL/wglext.h"
 
 
 #elif defined(_IRR_COMPILE_WITH_OSX_DEVICE_)
@@ -28,7 +28,7 @@
 	#endif
 	#include <OpenGL/gl.h>
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
-		#include "vendored/glext.h"
+		#include "vendored/GL/glext.h"
 	#endif
 #elif defined(_IRR_COMPILE_WITH_SDL_DEVICE_) && !defined(_IRR_COMPILE_WITH_X11_DEVICE_)
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
@@ -41,7 +41,7 @@
 	#define NO_SDL_GLEXT
 	#include <SDL/SDL_video.h>
 	#include <SDL/SDL_opengl.h>
-	#include "vendored/glext.h"
+	#include "vendored/GL/glext.h"
 #elif defined(_IRR_COMPILE_WITH_SDL2_DEVICE_) && !defined(_IRR_COMPILE_WITH_X11_DEVICE_)
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
 		#define GL_GLEXT_LEGACY 1
@@ -53,7 +53,7 @@
 	#define NO_SDL_GLEXT
 	#include <SDL2/SDL_video.h>
 	#include <SDL2/SDL_opengl.h>
-	#include "vendored/glext.h"
+	#include "vendored/GL/glext.h"
 #elif defined(_IRR_COMPILE_WITH_SDL3_DEVICE_) && !defined(_IRR_COMPILE_WITH_X11_DEVICE_)
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
 		#define GL_GLEXT_LEGACY 1
@@ -65,7 +65,7 @@
 	#define NO_SDL_GLEXT
 	#include <SDL3/SDL_video.h>
 	#include <SDL3/SDL_opengl.h>
-	#include "vendored/glext.h"
+	#include "vendored/GL/glext.h"
 #else
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
 		#define GL_GLEXT_LEGACY 1
@@ -77,7 +77,7 @@
 	#include <GL/gl.h>
 	#include <GL/glx.h>
 	#if defined(_IRR_OPENGL_USE_EXTPOINTER_)
-	#include "vendored/glext.h"
+	#include "vendored/GL/glext.h"
 	#undef GLX_ARB_get_proc_address
 	#include "vendored/glxext.h"
 	#endif

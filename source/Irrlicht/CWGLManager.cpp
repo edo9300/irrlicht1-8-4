@@ -9,7 +9,7 @@
 #include "os.h"
 
 #include <GL/gl.h>
-#include "vendored/wglext.h"
+#include "vendored/GL/wglext.h"
 
 namespace irr
 {
