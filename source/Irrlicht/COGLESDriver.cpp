@@ -117,7 +117,6 @@ bool COGLES1Driver::genericDriverInit(const core::dimension2d<u32>& screenSize, 
 
 	pglPixelStorei(GL_PACK_ALIGNMENT, 1);
 
-#if defined(_IRR_COMPILE_WITH_SDL2_DEVICE_) || defined(_IRR_COMPILE_WITH_SDL3_DEVICE_)
 #ifndef GL_FRAMEBUFFER_SRGB
 #define GL_FRAMEBUFFER_SRGB               0x8DB9
 #endif
@@ -128,7 +127,6 @@ bool COGLES1Driver::genericDriverInit(const core::dimension2d<u32>& screenSize, 
 			pglDisable(GL_FRAMEBUFFER_SRGB);
 		}
 	}
-#endif
 
 	UserClipPlane.reallocate(MaxUserClipPlanes);
 	UserClipPlaneEnabled.reallocate(MaxUserClipPlanes);

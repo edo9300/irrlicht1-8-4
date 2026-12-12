@@ -79,7 +79,7 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 		getGlxExtensions();
 
 		if(Params.DriverType == irr::video::E_DRIVER_TYPE::EDT_OGLES1 && !ExtensionAvailable[IRR_GLX_EXT_create_context_es_profile]) {
-			//os::Printer::log("Missing extensions to create Open GLES-1 rendering context via GLX.", ELL_WARNING);
+			os::Printer::log("Missing extensions to create Open GLES-1 rendering context via GLX.", ELL_WARNING);
 			return;
 		}
 

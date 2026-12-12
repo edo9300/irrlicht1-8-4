@@ -144,7 +144,6 @@ COGLES2Driver::~COGLES2Driver()
 
 		pglPixelStorei(GL_PACK_ALIGNMENT, 1);
 
-#if defined(_IRR_COMPILE_WITH_SDL2_DEVICE_) || defined(_IRR_COMPILE_WITH_SDL3_DEVICE_)
 #ifndef GL_FRAMEBUFFER_SRGB
 #define GL_FRAMEBUFFER_SRGB               0x8DB9
 #endif
@@ -155,7 +154,6 @@ COGLES2Driver::~COGLES2Driver()
 				pglDisable(GL_FRAMEBUFFER_SRGB);
 			}
 		}
-#endif
 
 		UserClipPlane.reallocate(0);
 
