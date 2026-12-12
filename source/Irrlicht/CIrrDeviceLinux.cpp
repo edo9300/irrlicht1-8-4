@@ -48,7 +48,7 @@
 #include "CEGLManager.h"
 #endif
 
-#if defined(_IRR_COMPILE_WITH_OPENGL_)
+#if defined(_IRR_COMPILE_WITH_OPENGL_) || defined(_IRR_COMPILE_WITH_OGLES1_) || defined(_IRR_COMPILE_WITH_OGLES2_)
 #include "CGLXManager.h"
 #endif
 
@@ -472,38 +472,46 @@ bool CIrrDeviceLinux::createWindow()
 
 	switchToFullscreen();
 
-#if defined(_IRR_COMPILE_WITH_OPENGL_) && defined(_IRR_COMPILE_WITH_GLX_MANAGER_)
-	// don't use the XVisual with OpenGL, because it ignores all requested
-	// properties of the CreationParams
-	if (CreationParams.DriverType == video::EDT_OPENGL)
-	{
-		video::SExposedVideoData data;
-		data.OpenGLLinux.X11Display = XDisplay;
-		ContextManager = new video::CGLXManager(CreationParams, data, Screennr);
-		VisualInfo = ((video::CGLXManager*)ContextManager)->getVisual();
-		if(!VisualInfo) {
-			os::Printer::log("Fatal error, could not get visual.", ELL_ERROR);
-			X11Loader::XCloseDisplay(XDisplay);
-			XDisplay = 0;
-			return false;
-		}
-	}
+	if (CreationParams.DriverType == video::EDT_OPENGL || CreationParams.DriverType == video::EDT_OGLES1 || CreationParams.DriverType == video::EDT_OGLES2) {
+#if defined(_IRR_COMPILE_WITH_GLX_MANAGER_)
+		{
+			// don't use the XVisual with OpenGL, because it ignores all requested
+			// properties of the CreationParams
+			video::SExposedVideoData data;
+			data.OpenGLLinux.X11Display = XDisplay;
+			auto* glxmanager = new video::CGLXManager(CreationParams, data, Screennr);
+			ContextManager = glxmanager;
+			VisualInfo = glxmanager->getVisual();
+			if(!VisualInfo) {
+				ContextManager->drop();
+				ContextManager = nullptr;
+#if defined(_IRR_COMPILE_WITH_EGL_MANAGER_)
+				os::Printer::log("Failed to initialize OpenGL context with GLX.", ELL_WARNING);
+#else
+				os::Printer::log("Failed to initialize OpenGL context.", ELL_ERROR);
+				XDisplay = 0;
+				return false;
 #endif
-#if defined(_IRR_COMPILE_WITH_OGLES1_) || defined(_IRR_COMPILE_WITH_OGLES2_)
-	if(CreationParams.DriverType == video::EDT_OGLES1 || CreationParams.DriverType == video::EDT_OGLES2) {
-		video::SExposedVideoData data;
-		data.OpenGLLinux.X11Display = XDisplay;
-		auto* eglmanager = new video::CEGLManager(CreationParams, data);
-		VisualInfo = (XVisualInfo*)eglmanager->getVisual();
-		ContextManager = eglmanager;
-		if(!VisualInfo) {
-			os::Printer::log("Fatal error, could not get visual.", ELL_ERROR);
-			X11Loader::XCloseDisplay(XDisplay);
-			XDisplay = 0;
-			return false;
+				// failed to create opengles context via glx, try egl
+			}
 		}
-	}
 #endif
+#if defined(_IRR_COMPILE_WITH_EGL_MANAGER_)
+		if (!VisualInfo) {
+			video::SExposedVideoData data;
+			data.OpenGLLinux.X11Display = XDisplay;
+			auto* eglmanager = new video::CEGLManager(CreationParams, data);
+			VisualInfo = (XVisualInfo*)eglmanager->getVisual();
+			ContextManager = eglmanager;
+			if(!VisualInfo) {
+				os::Printer::log("Failed to initialize OpenGL context.", ELL_ERROR);
+				X11Loader::XCloseDisplay(XDisplay);
+				XDisplay = 0;
+				return false;
+			}
+		}
+#endif
+	}
 
 	if (!VisualInfo)
 	{

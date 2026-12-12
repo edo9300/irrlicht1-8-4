@@ -38,11 +38,12 @@ namespace video
 {
 
 CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExposedVideoData& videodata, int screennr)
-	: Params(params), PrimaryContext(videodata), VisualInfo(0), glxFBConfig(0), GlxWin(0)
+	: Params(params), PrimaryContext(videodata), VisualInfo(0), glxFBConfig(0), GlxWin(0), major(0), minor(0)
 #if defined(_IRR_OPENGL_USE_EXTPOINTER_)
 	,pGlxSwapIntervalSGI(0)
 	,pGlxSwapIntervalEXT(0)
 	,pGlxSwapIntervalMESA(0)
+	,pglXCreateContextAttribsARB(0)
 #endif // _IRR_OPENGL_USE_EXTPOINTER_
 	,pglXGetProcAddress(0)
 #ifdef _IRR_X11_DYNAMIC_LOAD_
@@ -69,44 +70,24 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 
 	CurrentContext.OpenGLLinux.X11Display=PrimaryContext.OpenGLLinux.X11Display;
 
-	int major, minor;
+	int dummy1, dummy2;
 	Display* display = (Display*)PrimaryContext.OpenGLLinux.X11Display;
-	const bool isAvailableGLX = pglXQueryExtension(display,&major,&minor);
+	const bool isAvailableGLX = pglXQueryExtension(display,&dummy1,&dummy2);
 
 	if (isAvailableGLX && pglXQueryVersion(display, &major, &minor))
 	{
-		// Accessing the correct function is quite complex
-		// All libraries should support the ARB version, however
-		// since GLX 1.4 the non-ARB version is the official one
-		// So we have to check the runtime environment and
-		// choose the proper symbol
-#ifdef _IRR_X11_DYNAMIC_LOAD_
-#define LOAD(name) loadFunction(#name)
-#else
-#define LOAD(name) name
-#endif
 		getGlxExtensions();
 
-#if defined(GLX_VERSION_1_4)
-		if((major > 1) || (minor > 3))
-			pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddress));
-		else
-#endif // workaround
-		if(ExtensionAvailable[IRR_GLX_ARB_get_proc_address])
-			pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddressARB));
-
-#ifdef _IRR_X11_DYNAMIC_LOAD_
-		if(!pglXGetProcAddress) {
-			LibGL = dlopen("libGL.so", RTLD_LAZY);
-			if(!LibGL)
-				LibGL = dlopen("libGL.so.1", RTLD_LAZY);
-			if(!LibGL) {
-				dlclose(LibGLX);
-				os::Printer::log("Failed to load LibGL.so", ELL_ERROR);
-				return;
-			}
+		if(Params.DriverType == irr::video::E_DRIVER_TYPE::EDT_OGLES1 && !ExtensionAvailable[IRR_GLX_EXT_create_context_es_profile]) {
+			//os::Printer::log("Missing extensions to create Open GLES-1 rendering context via GLX.", ELL_WARNING);
+			return;
 		}
-#endif
+
+		if(Params.DriverType == irr::video::E_DRIVER_TYPE::EDT_OGLES2 &&
+			!ExtensionAvailable[IRR_GLX_EXT_create_context_es_profile] && !ExtensionAvailable[IRR_GLX_EXT_create_context_es2_profile]) {
+			os::Printer::log("Missing extensions to create Open GLES-2 rendering context via GLX.", ELL_WARNING);
+			return;
+		}
 
 #if defined(GLX_VERSION_1_3)
 		typedef GLXFBConfig * ( * PFNGLXCHOOSEFBCONFIGPROC) (Display *dpy, int screen, const int *attrib_list, int *nelements);
@@ -275,6 +256,10 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 		else
 #endif
 		{
+			if(Params.DriverType != irr::video::E_DRIVER_TYPE::EDT_OPENGL) {
+				os::Printer::log("Missing extensions to create GLES rendering context via GLX.", ELL_WARNING);
+				return;
+			}
 			// attribute array for the draw buffer
 			int visualAttrBuffer[] =
 			{
@@ -315,14 +300,6 @@ CGLXManager::CGLXManager(const SIrrlichtCreationParameters& params, const SExpos
 					VisualInfo = pglXChooseVisual(display, screennr, visualAttrBuffer);
 				}
 			}
-		}
-
-		if(ExtensionAvailable[IRR_GLX_EXT_swap_control]) {
-			pGlxSwapIntervalEXT = function_cast<PFNGLXSWAPINTERVALEXTPROC>(pglXGetProcAddress("glXSwapIntervalEXT"));
-		} else if(ExtensionAvailable[IRR_GLX_MESA_swap_control]) {
-			pGlxSwapIntervalMESA = function_cast<PFNGLXSWAPINTERVALMESAPROC>(pglXGetProcAddress("glXSwapIntervalMESA"));
-		} else if(ExtensionAvailable[IRR_GLX_SGI_swap_control]) {
-			pGlxSwapIntervalSGI = function_cast<PFNGLXSWAPINTERVALSGIPROC>(pglXGetProcAddress("glXSwapIntervalSGI"));
 		}
 	}
 	else
@@ -392,8 +369,69 @@ bool CGLXManager::generateContext()
 {
 	GLXContext context;
 
-	if (glxFBConfig)
+	if(pglXCreateContextAttribsARB && glxFBConfig) {
+		const int* iAttribs;
+		// with 3.0 all available profiles should be usable, higher versions impose restrictions
+		// we need at least 1.1
+		const int openGLAttribs[] =
+		{
+			GLX_RENDER_TYPE, GLX_RGBA_TYPE,
+			GLX_CONTEXT_MAJOR_VERSION_ARB, 1,
+			GLX_CONTEXT_MINOR_VERSION_ARB, 1,
+			//		GLX_CONTEXT_FLAGS_ARB, GLX_CONTEXT_DEBUG_BIT_ARB,	// enable to get a debug context (depends on driver if that does anything)
+			0
+		};
+		const int openGLES1Attribs[] =
+		{
+			GLX_RENDER_TYPE, GLX_RGBA_TYPE,
+			GLX_CONTEXT_MAJOR_VERSION_ARB, 1,
+			GLX_CONTEXT_MINOR_VERSION_ARB, 1,
+			GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_ES_PROFILE_BIT_EXT,
+			0
+		};
+		const int openGLES2Attribs[] =
+		{
+			GLX_RENDER_TYPE, GLX_RGBA_TYPE,
+			GLX_CONTEXT_MAJOR_VERSION_ARB, 2,
+			GLX_CONTEXT_MINOR_VERSION_ARB, 0,
+			GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_ES_PROFILE_BIT_EXT,
+			0
+		};
+		switch(Params.DriverType) {
+		case irr::video::E_DRIVER_TYPE::EDT_OPENGL:
+		{
+			iAttribs = openGLAttribs;
+			break;
+		}
+		case irr::video::E_DRIVER_TYPE::EDT_OGLES1:
+		{
+			iAttribs = openGLES1Attribs;
+			break;
+		}
+		case irr::video::E_DRIVER_TYPE::EDT_OGLES2:
+		{
+			iAttribs = openGLES2Attribs;
+			break;
+		}
+		default:
+			os::Printer::log("Invalid driver type.", ELL_ERROR);
+			return false;
+		}
+
+		context = pglXCreateContextAttribsARB((Display*)CurrentContext.OpenGLLinux.X11Display, (GLXFBConfig)glxFBConfig, NULL, True, iAttribs);
+		if (!context)
+		{
+			os::Printer::log("Could not create GLX rendering context.", ELL_WARNING);
+			return false;
+		}
+	}
+	else if (glxFBConfig)
 	{
+		if(Params.DriverType != irr::video::E_DRIVER_TYPE::EDT_OPENGL)
+		{
+			os::Printer::log("Missing extensions to create GLES rendering context via GLX.", ELL_WARNING);
+			return false;
+		}
 		if (GlxWin)
 		{
 			// create glx context
@@ -569,6 +607,49 @@ void CGLXManager::getGlxExtensions() {
 	}
 
 	delete[] str;
+
+	// Accessing the correct function is quite complex
+	// All libraries should support the ARB version, however
+	// since GLX 1.4 the non-ARB version is the official one
+	// So we have to check the runtime environment and
+	// choose the proper symbol
+#ifdef _IRR_X11_DYNAMIC_LOAD_
+#define LOAD(name) loadFunction(#name)
+#else
+#define LOAD(name) name
+#endif
+#if defined(GLX_VERSION_1_4)
+	if((major > 1) || (minor > 3))
+		pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddress));
+	else
+#endif // workaround
+		if(ExtensionAvailable[IRR_GLX_ARB_get_proc_address])
+			pglXGetProcAddress = function_cast<pglXGetProcAddress_t>(LOAD(glXGetProcAddressARB));
+
+#ifdef _IRR_X11_DYNAMIC_LOAD_
+	if(!pglXGetProcAddress) {
+		LibGL = dlopen("libGL.so", RTLD_LAZY);
+		if(!LibGL)
+			LibGL = dlopen("libGL.so.1", RTLD_LAZY);
+		if(!LibGL) {
+			dlclose(LibGLX);
+			os::Printer::log("Failed to load LibGL.so", ELL_ERROR);
+			return;
+		}
+	}
+#endif
+
+	if(ExtensionAvailable[IRR_GLX_EXT_swap_control]) {
+		pGlxSwapIntervalEXT = function_cast<PFNGLXSWAPINTERVALEXTPROC>(loadFunction("glXSwapIntervalEXT"));
+	} else if(ExtensionAvailable[IRR_GLX_MESA_swap_control]) {
+		pGlxSwapIntervalMESA = function_cast<PFNGLXSWAPINTERVALMESAPROC>(loadFunction("glXSwapIntervalMESA"));
+	} else if(ExtensionAvailable[IRR_GLX_SGI_swap_control]) {
+		pGlxSwapIntervalSGI = function_cast<PFNGLXSWAPINTERVALSGIPROC>(loadFunction("glXSwapIntervalSGI"));
+	}
+
+	if(ExtensionAvailable[IRR_GLX_ARB_create_context] && ExtensionAvailable[IRR_GLX_ARB_create_context_profile]) {
+		pglXCreateContextAttribsARB = function_cast<PFNGLXCREATECONTEXTATTRIBSARBPROC>(loadFunction("glXCreateContextAttribsARB"));
+	}
 }
 
 }

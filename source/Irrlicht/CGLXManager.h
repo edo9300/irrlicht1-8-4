@@ -90,6 +90,9 @@ namespace video
 		void* glxFBConfig; // GLXFBConfig
 		XID GlxWin; // GLXWindow
 
+		int major;
+		int minor;
+
 		void getGlxExtensions();
 
 		enum EGLXExtensions
@@ -99,6 +102,12 @@ namespace video
 			IRR_GLX_EXT_swap_control,
 			IRR_GLX_MESA_swap_control,
 			IRR_GLX_SGI_swap_control,
+
+			IRR_GLX_ARB_create_context,
+			IRR_GLX_ARB_create_context_profile,
+
+			IRR_GLX_EXT_create_context_es_profile,
+			IRR_GLX_EXT_create_context_es2_profile,
 
 			IRR_GLX_Extensions_Count
 		};
@@ -111,6 +120,10 @@ namespace video
 					"GLX_EXT_swap_control",
 					"GLX_MESA_swap_control",
 					"GLX_SGI_swap_control",
+					"GLX_ARB_create_context",
+					"GLX_ARB_create_context_profile",
+					"GLX_EXT_create_context_es_profile",
+					"GLX_EXT_create_context_es2_profile",
 			};
 
 			return GLXExtensionStrings[index];
@@ -121,6 +134,7 @@ namespace video
 		PFNGLXSWAPINTERVALEXTPROC pGlxSwapIntervalEXT;
 		PFNGLXSWAPINTERVALSGIPROC pGlxSwapIntervalSGI;
 		PFNGLXSWAPINTERVALMESAPROC pGlxSwapIntervalMESA;
+		PFNGLXCREATECONTEXTATTRIBSARBPROC pglXCreateContextAttribsARB;
 #endif
 		typedef void (*__GLXextFuncPtr)(void);
 		using pglXGetProcAddress_t = __GLXextFuncPtr (*)(const char *procName);
